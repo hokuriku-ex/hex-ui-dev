@@ -16672,6 +16672,7 @@ hexLoad(function(){
         target.hidden||
         target.closest('[hidden]')||
         target.getAttribute('aria-hidden')==='true'||
+        target.matches('.hex-card *')||
         target.closest(manualMotionSelector)||
         target.closest(autoRevealExcludeSelector)||
         isExcludedFromAutoPop(target)||
@@ -16721,21 +16722,23 @@ hexLoad(function(){
 
     /* 背景の外枠や専用演出を持つ領域を、親ごと拡大・非表示にしない。 */
     function isExcludedFromAutoPop(target){
-      if(target.querySelector('[data-hex-scroll-body],.hex-section-smalltitle,#gc_auto_frame_lp_form_body'))return true;
+      var isCard=target.matches('.hex-card');
+      var titleSelector='#gc_auto_body_home .hex-top-title,.has-hex-section-title-pop';
+      if(target.querySelector('[data-hex-scroll-body],#gc_auto_frame_lp_form_body'))return true;
+      if(!isCard&&target.querySelector('.hex-section-smalltitle'))return true;
       /* 問い合わせ外枠やフッターの除外を、内側のフォームボタンへ継承しない。 */
       if(isContactButtonTarget(target))return false;
       var excluded=[
         '#gc_auto_frame_home_3',
         '.hex-welcome-wrap',
-        '#gc_auto_body_home .hex-top-title',
         '#gc_auto_body_home .hex-center-title',
-        '.has-hex-section-title-pop',
         'footer',
         '#footer',
         '.gc_auto_frame_footer',
         '#gc_auto_frame_home_17'
       ].join(',');
       if(target.closest(excluded)||target.querySelector(excluded))return true;
+      if(target.closest(titleSelector)||(!isCard&&target.querySelector(titleSelector)))return true;
 
       /* 範囲背景内の本文は対象のまま、背景を含む外枠だけ除外する。 */
       if(target.matches('.hex-bg-range,.hex-home-bg-range,.hex-rise-runway,.hex-rise-sticky,.hex-home-overlap-front,.hex-overlap-round-front,.hex-overlap-shaped-front')||
@@ -17071,7 +17074,8 @@ hexLoad(function(){
 
       if(window.hexRegisterMainTitle)window.hexRegisterMainTitle(englishWrap);
 
-      if(isInitiallyVisible(target)){
+      var card=target.closest('.hex-card');
+      if(isInitiallyVisible(target)||(!isFoundedTitle&&card&&canUseAutoRevealItem(card))){
         if(!isFoundedTitle)applyTitleLetterArc(englishWrap,chars);
         return;
       }
@@ -17175,7 +17179,8 @@ hexLoad(function(){
       }
       target.dataset.hexMotionInitialized='1';
       if(window.hexRegisterMainTitle)window.hexRegisterMainTitle(englishWrap);
-      if(isInitiallyVisible(target)){
+      var card=target.closest('.hex-card');
+      if(isInitiallyVisible(target)||(card&&canUseAutoRevealItem(card))){
         applyTitleLetterArc(englishWrap,letters);
         return;
       }
