@@ -3686,6 +3686,7 @@ hexReady(function(){
     var heroLayerPreviewCache=null;
     var webglStage=null;
     var heroBackdropStage=null;
+    var heroClipStage=null;
     var heroClipCards=null;
     var renderer=null;
     var scene=null;
@@ -4539,10 +4540,12 @@ hexReady(function(){
       camera.position.x=state.x;
       camera.position.y=state.y;
       camera.updateMatrixWorld();
-      if(heroBackdropStage){
+      if(heroBackdropStage||heroClipStage){
         var backdropOrigin=getHeroBackdropOrigin();
-        heroBackdropStage.style.transform="translate3d("+backdropOrigin.x+"px,"+
+        var backdropTransform="translate3d("+backdropOrigin.x+"px,"+
           backdropOrigin.y+"px,0) scale("+metrics.scale+")";
+        if(heroBackdropStage)heroBackdropStage.style.transform=backdropTransform;
+        if(heroClipStage)heroClipStage.style.transform=backdropTransform;
       }
       /* 最初の雲の位置を保ち、縦だけ手前・奥ごとに追従率を変える。 */
       clouds.forEach(function(cloud){
@@ -4868,11 +4871,12 @@ hexReady(function(){
       snapshotCanvas.width=Math.max(1,Math.round(metrics.width*ratio));
       snapshotCanvas.height=Math.max(1,Math.round(metrics.height*ratio));
       var snapshotContext=snapshotCanvas.getContext("2d");
-      if(heroBackdropStage){
-        var backdrop=heroBackdropStage.cloneNode(true);
+      [heroBackdropStage,heroClipStage].forEach(function(layer){
+        if(!layer)return;
+        var backdrop=layer.cloneNode(true);
         backdrop.inert=true;
         snapshot.appendChild(backdrop);
-      }
+      });
       snapshotContext.drawImage(
         renderer.domElement,
         0,0,snapshotCanvas.width,snapshotCanvas.height
@@ -6335,12 +6339,17 @@ hexReady(function(){
       };
     }
 
-    function createHeroBackdropStage(){
+    function createHeroBackdropStage(tiltStage){
       var sources=Array.from(activeHero.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR));
       if(!sources.length)return;
       var size=getHeroSourceCanvasSize(sourceImage);
       heroBackdropStage=document.createElement("div");
       heroBackdropStage.className="hex-hero-backdrop-stage";
+      if(sources.some(function(source){return source.classList.contains("hex-hero-clip");})){
+        heroClipStage=document.createElement("div");
+        heroClipStage.className="hex-hero-backdrop-stage";
+        tiltStage.appendChild(heroClipStage);
+      }
       sources.forEach(function(source){
         var rect=getHeroLayerRect(source,size.width,size.height,1);
         var image=source.cloneNode(false);
@@ -6351,7 +6360,8 @@ hexReady(function(){
         image.style.top=rect.y+"px";
         image.style.width=rect.width+"px";
         image.style.height=rect.height+"px";
-        heroBackdropStage.appendChild(image);
+        var stage=source.classList.contains("hex-hero-clip")?heroClipStage:heroBackdropStage;
+        stage.appendChild(image);
       });
       placeHeroClipCards();
       webglStage.appendChild(heroBackdropStage);
@@ -6367,7 +6377,7 @@ hexReady(function(){
       if(!heroClipCards||!activeHero)return;
       var clip=activeHero.querySelector('.hex-hero-scene > .hex-hero-clip');
       if(!clip)return;
-      var backdropClip=heroBackdropStage&&heroBackdropStage.querySelector('.hex-hero-clip');
+      var backdropClip=heroClipStage&&heroClipStage.querySelector('.hex-hero-clip');
       (backdropClip||clip).before(heroClipCards);
       if(backdropClip){
         var size=getHeroSourceCanvasSize(sourceImage);
@@ -6783,12 +6793,13 @@ hexReady(function(){
         animation.index=0;
       });
       if(renderer){renderer.dispose();}
-      if(heroClipCards&&heroBackdropStage&&heroBackdropStage.contains(heroClipCards)){
+      if(heroClipCards&&heroClipStage&&heroClipStage.contains(heroClipCards)){
         activeHero.querySelector('.hex-hero-scene > .hex-hero-clip').before(heroClipCards);
       }
       if(webglStage&&webglStage.parentNode){webglStage.remove();}
       webglStage=null;
       heroBackdropStage=null;
+      heroClipStage=null;
       renderer=null;
       scene=null;
       camera=null;
@@ -6914,9 +6925,12 @@ hexReady(function(){
           }
           renderer.setClearColor(0xffffff,0);
           renderer.outputColorSpace=THREE.SRGBColorSpace;
-          createHeroBackdropStage();
+          var tiltStage=document.createElement("div");
+          tiltStage.className="hex-hero-tilt-stage";
+          createHeroBackdropStage(tiltStage);
           renderer.domElement.setAttribute("aria-label","全方位に探索できるヒーロー画像");
-          webglStage.appendChild(renderer.domElement);
+          tiltStage.appendChild(renderer.domElement);
+          webglStage.appendChild(tiltStage);
           activeHero.insertBefore(webglStage,activeHero.firstChild);
 
           scene=new THREE.Scene();
