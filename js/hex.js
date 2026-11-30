@@ -6400,35 +6400,17 @@ hexReady(function(){
       }
       if(heroCardModal.open)return;
       var content=heroCardModal.querySelector('.hex-hero-card-modal-content');
-      var source=card.querySelector('.hex-card-image img.is-active')||card.querySelector('.hex-card-image img');
-      var text=card.querySelector('.hex-card-text');
-      var cardLink=card.querySelector('.hex-card-title-link[href],.hex-card-button a[href]');
-      content.replaceChildren();
-      if(source){
-        var image=document.createElement('img');
-        image.src=source.currentSrc||source.src;
-        image.alt=source.alt;
-        content.appendChild(image);
+      var expandedCard=card.cloneNode(true);
+      expandedCard.querySelector('.hex-hero-card-open').remove();
+      expandedCard.querySelectorAll('a[inert]').forEach(function(link){link.inert=false;});
+      var photos=expandedCard.querySelector('.hex-card-image.has-slideshow');
+      if(photos){
+        var activePhoto=photos.querySelector('img.is-active')||photos.querySelector('img');
+        photos.replaceChildren(activePhoto);
+        photos.classList.remove('has-slideshow');
+        activePhoto.removeAttribute('aria-hidden');
       }
-      if(label){
-        var title=document.createElement('h2');
-        title.textContent=label;
-        content.appendChild(title);
-      }
-      if(text&&text.textContent.trim()){
-        var description=document.createElement('p');
-        description.textContent=text.textContent;
-        content.appendChild(description);
-      }
-      if(cardLink){
-        var link=document.createElement('a');
-        link.className='hex-hero-card-modal-link';
-        link.href=cardLink.href;
-        link.target=cardLink.target;
-        link.rel=cardLink.rel;
-        link.textContent='詳しく見る →';
-        content.appendChild(link);
-      }
+      content.replaceChildren(expandedCard);
       heroCardModal.setAttribute('aria-label',label||'カードの拡大表示');
       heroCardModal.addEventListener('close',function(){trigger.focus({preventScroll:true});},{once:true});
       state.vx=0;

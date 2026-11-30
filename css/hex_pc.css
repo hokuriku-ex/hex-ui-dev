@@ -9674,17 +9674,16 @@ html.hex-opening-finishing
 .hex-hero-card-modal::backdrop{background:rgba(10,10,10,.72);}
 .hex-hero-card-modal-panel{position:relative;padding:clamp(12px,3vw,24px);}
 .hex-hero-card-modal-close{top:16px;right:16px;}
-.hex-hero-card-modal-content > img{
-  display:block;
-  width:100%;
+.hex-hero-card-modal-content .hex-card-image{margin-bottom:20px;}
+.hex-hero-card-modal-content .hex-card-image img{
   max-height:58dvh;
   object-fit:contain;
-  background:#f1e8d5;
   border-radius:4px;
 }
-.hex-hero-card-modal-content > h2{margin:16px 0 0;color:#265ab0;font-size:clamp(18px,3vw,26px);line-height:1.4;}
-.hex-hero-card-modal-content > p{margin:8px 0 0;white-space:pre-line;}
-.hex-hero-card-modal-link{display:inline-block;margin-top:12px;color:#265ab0;font-weight:700;}
+.hex-hero-card-modal-content .hex-card-text{white-space:pre-line;}
+.hex-hero-card-modal-content .hex-card:has(.hex-card-title-link[href]){cursor:auto;}
+.hex-hero-card-modal-content .hex-card-title-link[href]::after{content:none;}
+.hex-hero-card-modal-content .hex-link-detail{display:none;}
 :is(html,body):has(.hex-hero-card-modal[open]){overflow:hidden!important;}
 @media(prefers-reduced-motion:no-preference){
   .hex-hero-card-modal[open]{animation:hex-hero-card-modal-in .3s ease both;}
