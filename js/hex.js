@@ -6309,7 +6309,7 @@ hexReady(function(){
         var centerY=imageHeight/2;
         var topCloudBottom=centerY-300;
         if(layer.classList.contains('hex-hero-clip')){
-          var clipHeight=500;
+          var clipHeight=800;
           return {x:(imageWidth-cloudWidth)/2,y:topCloudBottom-clipHeight,
             width:cloudWidth,height:clipHeight};
         }
