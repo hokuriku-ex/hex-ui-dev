@@ -3660,7 +3660,8 @@ hexReady(function(){
     var heroLayerPopOrder=new Map();
     var heroLayerStyleCache=new WeakMap();
     var heroLayerPopGroupCount=0;
-    var HERO_LAYER_STATIC_SELECTOR=".hex-hero-plinth-image,.hex-hero-bg img,.hex-hero-character--family,"+
+    var HERO_CLOUD_SELECTOR=".hex-hero-scene > .hex-hero-cloud";
+    var HERO_LAYER_STATIC_SELECTOR=".hex-hero-cloud,.hex-hero-plinth-image,.hex-hero-bg img,.hex-hero-character--family,"+
       ".hex-hero-house,.hex-hero-house-layer > img";
     var HERO_LAYER_POP_SELECTORS=[
       ".hex-hero-drawing,.hex-hero-character--supervisor",
@@ -6284,6 +6285,16 @@ hexReady(function(){
     }
 
     function getHeroLayerRect(layer,imageWidth,imageHeight,baseScale){
+      if(layer.classList.contains('hex-hero-cloud')){
+        var cloudWidth=3000,cloudHeight=1000;
+        var cloudOffset=200,centerY=imageHeight/2;
+        return {
+          x:(imageWidth-cloudWidth)/2,
+          y:layer.classList.contains('hex-hero-cloud--top')
+            ?centerY-cloudOffset-cloudHeight:centerY+cloudOffset,
+          width:cloudWidth,height:cloudHeight
+        };
+      }
       var width=imageWidth*baseScale,height=imageHeight*baseScale;
       var x=(imageWidth-width)/2,y=(imageHeight-height)/2;
       if(layer.matches('.hex-hero-character,.hex-hero-sprite')){
@@ -6350,10 +6361,10 @@ hexReady(function(){
       var images=document.createElement('div');
       images.className='hex-opening-intro-hero-images';
       root.appendChild(images);
-      var layers=[plinth,
+      var layers=Array.from(live.querySelectorAll(HERO_CLOUD_SELECTOR)).concat([plinth,
         live.querySelector('.hex-hero-house,.hex-hero-house-layer > img'),
         live.querySelector('.hex-hero-character--family')
-      ].filter(Boolean);
+      ]).filter(Boolean);
       var copies=layers.map(function(layer){
         var copy=layer.cloneNode(false);
         copy.className='hex-opening-intro-hero-image';
@@ -6587,7 +6598,7 @@ hexReady(function(){
       context.clearRect(0,0,textureCanvas.width,textureCanvas.height);
       heroCharacterBounds=[];
       heroCharacterHitRect=null;
-      // Draw the plinth first, then the remaining layers at their existing positions.
+      // Draw the clouds behind the plinth and other model layers.
       heroLayerImages.forEach(function(layer,index){
         var style;
         var x;
@@ -6595,6 +6606,12 @@ hexReady(function(){
         var width;
         var height;
         if(!layer.complete||!layer.naturalWidth){return;}
+        if(layer.classList.contains("hex-hero-cloud")){
+          var rect=getHeroLayerRect(layer,naturalWidth,naturalHeight,baseLayerScale);
+          drawHeroLayer(context,layer,rect.x*scale,rect.y*scale,
+            rect.width*scale,rect.height*scale,index);
+          return;
+        }
         if(!layer.classList.contains("hex-hero-character")&&
           !layer.classList.contains("hex-hero-sprite")){
           drawHeroLayer(context,layer,baseLayerX,baseLayerY,baseLayerWidth,baseLayerHeight,index);
@@ -6700,9 +6717,10 @@ hexReady(function(){
         ".hex-hero-scene > .hex-hero-sprite,"+
         ".hex-hero-scene > .hex-hero-character"
       ));
-      // Keep the plinth at the back of the compositing order.
+      // Composite the clouds behind the plinth, which still defines the source canvas.
       heroLayerImages=heroLayerImages.filter(function(layer){return layer!==sourceImage;});
       if(sourceImage)heroLayerImages.unshift(sourceImage);
+      heroLayerImages=Array.from(activeHero.querySelectorAll(HERO_CLOUD_SELECTOR)).concat(heroLayerImages);
       heroLayerImages.forEach(loadHeroCharacterFrames);
       // Assign pop timing separately; never sort the compositing array.
       heroLayerPopOrder.clear();

@@ -5144,6 +5144,15 @@ html body
   transform-origin:center center;
   will-change:transform;
 }
+.hex-hero-scene > .hex-hero-cloud{
+  position:absolute;
+  display:none;
+  max-width:none;
+  pointer-events:none;
+}
+.hex-hero.is-v2-fallback .hex-hero-scene > .hex-hero-cloud{
+  display:block;
+}
 
 /* 背景画像領域 */
 .hex-hero .hex-hero-bg{
