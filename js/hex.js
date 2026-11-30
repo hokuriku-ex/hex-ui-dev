@@ -6310,15 +6310,15 @@ hexReady(function(){
     function getHeroLayerRect(layer,imageWidth,imageHeight,baseScale){
       if(layer.matches(HERO_BACKDROP_SELECTOR)){
         var cloudWidth=3000,cloudHeight=1000;
-        var cloudOffset=300,centerY=imageHeight/2;
-        var topCloudBottom=centerY-cloudOffset;
+        var centerY=imageHeight/2;
+        var topCloudBottom=centerY-300;
         if(layer.classList.contains('hex-hero-clip')){
           return {x:(imageWidth-cloudWidth)/2,y:topCloudBottom-300,width:cloudWidth,height:500};
         }
         return {
           x:(imageWidth-cloudWidth)/2,
           y:layer.classList.contains('hex-hero-cloud--top')
-            ?topCloudBottom-cloudHeight:centerY+cloudOffset,
+            ?topCloudBottom-cloudHeight:centerY+200,
           width:cloudWidth,height:cloudHeight
         };
       }
