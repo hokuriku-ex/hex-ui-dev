@@ -16069,12 +16069,12 @@ hexLoad(function(){
     };
   }
 
-  function applyTitleLetterArc(title,letters){
+  function applyTitleLetterArc(title,letters,strength=1){
     title.classList.add('hex-title-arc');
     letters.forEach(function(letter,index){
       var position=letters.length>1?index*2/(letters.length-1)-1:0;
-      letter.style.setProperty('--hex-title-arc-offset',(-.17*(1-position*position))+'em');
-      letter.style.setProperty('--hex-title-arc-angle',(10*position)+'deg');
+      letter.style.setProperty('--hex-title-arc-offset',(-.17*strength*(1-position*position))+'em');
+      letter.style.setProperty('--hex-title-arc-angle',(10*strength*position)+'deg');
     });
   }
 
@@ -16181,7 +16181,7 @@ hexLoad(function(){
       chars.push(span);
     });
 
-    if(isHero||main.closest('.hex-opening-intro-stage.is-hero-scene'))applyTitleLetterArc(main,chars);
+    if(isHero||main.closest('.hex-opening-intro-stage.is-hero-scene'))applyTitleLetterArc(main,chars,2);
     if(window.hexRegisterMainTitle)window.hexRegisterMainTitle(main);
 
     function reset(silent){
