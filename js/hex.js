@@ -3684,6 +3684,8 @@ hexReady(function(){
     var heroTextureUpdateFrame=0;
     var heroLayerPreviewCache=null;
     var webglStage=null;
+    var heroCloudStage=null;
+    var heroCloudLayers=[];
     var renderer=null;
     var scene=null;
     var camera=null;
@@ -4536,6 +4538,11 @@ hexReady(function(){
       camera.position.x=state.x;
       camera.position.y=state.y;
       camera.updateMatrixWorld();
+      if(heroCloudStage){
+        var cloudOrigin=getHeroCloudOrigin();
+        heroCloudStage.style.transform="translate3d("+cloudOrigin.x+"px,"+
+          cloudOrigin.y+"px,0) scale("+metrics.scale+")";
+      }
       /* 最初の雲の位置を保ち、縦だけ手前・奥ごとに追従率を変える。 */
       clouds.forEach(function(cloud){
         var isFront=cloud.classList.contains("hex-cloud--in-front-of-ellipse");
@@ -4859,7 +4866,22 @@ hexReady(function(){
       ratio=Math.min(window.devicePixelRatio||1,2);
       snapshotCanvas.width=Math.max(1,Math.round(metrics.width*ratio));
       snapshotCanvas.height=Math.max(1,Math.round(metrics.height*ratio));
-      snapshotCanvas.getContext("2d").drawImage(
+      var snapshotContext=snapshotCanvas.getContext("2d");
+      if(heroCloudStage){
+        var cloudOrigin=getHeroCloudOrigin();
+        snapshotContext.save();
+        snapshotContext.scale(snapshotCanvas.width/metrics.width,snapshotCanvas.height/metrics.height);
+        snapshotContext.translate(cloudOrigin.x,cloudOrigin.y);
+        snapshotContext.scale(metrics.scale,metrics.scale);
+        heroCloudLayers.forEach(function(cloud){
+          var rect=cloud.rect;
+          if(cloud.source.complete&&cloud.source.naturalWidth){
+            snapshotContext.drawImage(cloud.source,rect.x,rect.y,rect.width,rect.height);
+          }
+        });
+        snapshotContext.restore();
+      }
+      snapshotContext.drawImage(
         renderer.domElement,
         0,0,snapshotCanvas.width,snapshotCanvas.height
       );
@@ -6307,6 +6329,36 @@ hexReady(function(){
       return {x:x,y:y,width:width,height:height};
     }
 
+    function getHeroCloudOrigin(){
+      return {
+        x:metrics.width/2-(metrics.imageWidth/2+state.x)*metrics.scale,
+        y:metrics.height/2-(metrics.imageHeight/2-state.y)*metrics.scale
+      };
+    }
+
+    function createHeroCloudStage(){
+      var sources=Array.from(activeHero.querySelectorAll(HERO_CLOUD_SELECTOR));
+      if(!sources.length)return;
+      var size=getHeroSourceCanvasSize(sourceImage);
+      heroCloudStage=document.createElement("div");
+      heroCloudStage.className="hex-hero-cloud-stage";
+      heroCloudStage.setAttribute("aria-hidden","true");
+      heroCloudLayers=sources.map(function(source){
+        var rect=getHeroLayerRect(source,size.width,size.height,1);
+        var image=source.cloneNode(false);
+        image.removeAttribute("id");
+        image.removeAttribute("style");
+        image.loading="eager";
+        image.style.left=rect.x+"px";
+        image.style.top=rect.y+"px";
+        image.style.width=rect.width+"px";
+        image.style.height=rect.height+"px";
+        heroCloudStage.appendChild(image);
+        return {source:source,rect:rect};
+      });
+      webglStage.appendChild(heroCloudStage);
+    }
+
     function syncHeroFallbackLayout(){
       if(!activeHero||!sourceImage||!sourceImage.naturalWidth)return;
       var imageSize=getHeroSourceCanvasSize(sourceImage);
@@ -6511,6 +6563,7 @@ hexReady(function(){
       });
       heroLayerImages.forEach(function(layer,index){
         if(!layer.complete||!layer.naturalWidth)return;
+        if(layer.classList.contains("hex-hero-cloud"))return;
         var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale);
         var entry=heroLayerMeshes.get(layer);
         var key=(layer.currentSrc||layer.src)+'|'+layer.naturalWidth+'x'+layer.naturalHeight;
@@ -6702,6 +6755,8 @@ hexReady(function(){
       if(renderer){renderer.dispose();}
       if(webglStage&&webglStage.parentNode){webglStage.remove();}
       webglStage=null;
+      heroCloudStage=null;
+      heroCloudLayers=[];
       renderer=null;
       scene=null;
       camera=null;
@@ -6826,6 +6881,7 @@ hexReady(function(){
           }
           renderer.setClearColor(0xffffff,0);
           renderer.outputColorSpace=THREE.SRGBColorSpace;
+          createHeroCloudStage();
           renderer.domElement.setAttribute("aria-label","全方位に探索できるヒーロー画像");
           webglStage.appendChild(renderer.domElement);
           activeHero.insertBefore(webglStage,activeHero.firstChild);
