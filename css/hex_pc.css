@@ -9620,25 +9620,15 @@ html.hex-opening-finishing
 .hex-hero-clip-cards :is(.hex-card-text,.hex-link-detail){display:none!important;}
 .hex-hero-clip-cards a[href]{pointer-events:auto;}
 .hex-hero-clip-cards .hex-card:focus-within{outline:3px solid #265ab0;outline-offset:2px;}
-/* Share one tilt origin for the model, rope and cards. */
-.hex-hero-tilt-stage{
+.hex-hero-model-stage{
   position:absolute;
   inset:0;
-  /* Scale the 5deg input to 0.5deg roll and 3deg perspective tilts on both axes. */
-  transform:rotateZ(calc(var(--hex-hero-tilt-y,0deg) * .1)) perspective(1200px) rotateX(calc(var(--hex-hero-tilt-x,0deg) * .6)) rotateY(calc(var(--hex-hero-tilt-y,0deg) * -.6));
-  transform-origin:50% 50%;
-  transition:transform .45s cubic-bezier(.22,.8,.3,1);
 }
-.hex-webgl-stage.is-dragging .hex-hero-tilt-stage,
-.hex-webgl-stage.is-coasting .hex-hero-tilt-stage{transition:none;will-change:transform;}
 .hex-webgl-stage.is-layer-pop-pending canvas{opacity:0;}
 /* Reserve bottom01-03 for the last reveal when enabled in the CMS. */
 .hex-hero-bottom-illustrations:not(.hex-hero-bottom-illustrations--last.is-layer-pop-complete),
 .hex-hero-bottom-illustrations[hidden],
 .hex-hero-boundary-illustrations{display:none!important;}
-@media(prefers-reduced-motion:reduce){
-  .hex-hero-tilt-stage{transition:none;}
-}
 .hex-character-focus-mask{
   position:absolute;inset:0;z-index:6;
   display:none;width:100%;height:100%;overflow:hidden;

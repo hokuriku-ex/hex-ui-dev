@@ -4743,7 +4743,6 @@ hexReady(function(){
     }
 
     function resetHero(withFade,completed){
-      resetHeroTilt();
       hero.classList.remove('is-returned-complete');
       heroAnchorDeparted=false;
       /* Safariの履歴復元中の一時的な位置変化を、上方向の手動スクロールと扱わない。 */
@@ -5053,7 +5052,6 @@ hexReady(function(){
     });
 
     async function beginWelcome(autoBody,skipScroll){
-      resetHeroTilt();
       var target;
       var handoff;
       if(welcomeActive||!welcomeWrap){return;}
@@ -5402,23 +5400,6 @@ hexReady(function(){
       applyZoomAt(nextZoom,event.clientX,event.clientY);
     }
 
-    // Tilt only the composited image canvas; clouds, ellipse and text stay fixed.
-    function resetHeroTilt(){
-      if(!webglStage)return;
-      webglStage.classList.remove('is-coasting');
-      webglStage.style.removeProperty('--hex-hero-tilt-x');
-      webglStage.style.removeProperty('--hex-hero-tilt-y');
-    }
-
-    function updateHeroTilt(){
-      if(!webglStage)return;
-      // CSS scales the 5deg input to 3deg perspective tilt and 0.5deg roll.
-      var tiltX=metrics.maxY>0?clamp(-state.y/metrics.maxY,-1,1)*5:0;
-      var tiltY=metrics.maxX>0?clamp(state.x/metrics.maxX,-1,1)*5:0;
-      webglStage.style.setProperty('--hex-hero-tilt-x',tiltX+'deg');
-      webglStage.style.setProperty('--hex-hero-tilt-y',tiltY+'deg');
-    }
-
     function startDrag(pointerId,x,y){
       dragging=true;
       dragStart.pointerId=pointerId;
@@ -5460,7 +5441,6 @@ hexReady(function(){
       dx=midpointX-(pinch.rect.left+pinch.rect.width/2);
       dy=midpointY-(pinch.rect.top+pinch.rect.height/2);
       pinch.active=true;
-      resetHeroTilt();
       pinch.startDistance=Math.max(
         Math.hypot(second.x-first.x,second.y-first.y),
         1
@@ -5669,8 +5649,6 @@ hexReady(function(){
       dragStart.lastY=event.clientY;
       dragStart.lastTime=now;
 
-      updateHeroTilt();
-
       event.preventDefault();
     }
 
@@ -5731,9 +5709,6 @@ hexReady(function(){
       }
 
       if(tappedCharacter){startCharacterFocus(tappedCharacter);}
-
-      webglStage.classList.toggle('is-coasting',!dragging&&!pinch.active&&
-        !characterFocus.maskVisible&&(state.vx!==0||state.vy!==0));
 
       try{
         if(webglStage.hasPointerCapture(event.pointerId)){
@@ -6048,11 +6023,8 @@ hexReady(function(){
             if(Math.abs(state.vy)<.002){state.vy=0;}
             /* 停止中のカメラ・装飾更新を避け、人物本文の時間進行は維持する。 */
             if(moving){
-              if(webglStage)webglStage.classList.add('is-coasting');
               setCamera();
-              updateHeroTilt();
             }else{
-              if(webglStage)webglStage.classList.remove('is-coasting');
               if(characterCopyStage){updateCharacterCopy(performance.now());}
             }
           }
@@ -6343,7 +6315,7 @@ hexReady(function(){
       };
     }
 
-    function createHeroBackdropStage(tiltStage){
+    function createHeroBackdropStage(modelStage){
       var sources=Array.from(activeHero.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR));
       if(!sources.length)return;
       var size=getHeroSourceCanvasSize(sourceImage);
@@ -6352,7 +6324,7 @@ hexReady(function(){
       if(sources.some(function(source){return source.classList.contains("hex-hero-clip");})){
         heroClipStage=document.createElement("div");
         heroClipStage.className="hex-hero-backdrop-stage";
-        tiltStage.appendChild(heroClipStage);
+        modelStage.appendChild(heroClipStage);
       }
       sources.forEach(function(source){
         var rect=getHeroLayerRect(source,size.width,size.height,1);
@@ -6887,12 +6859,12 @@ hexReady(function(){
           }
           renderer.setClearColor(0xffffff,0);
           renderer.outputColorSpace=THREE.SRGBColorSpace;
-          var tiltStage=document.createElement("div");
-          tiltStage.className="hex-hero-tilt-stage";
-          createHeroBackdropStage(tiltStage);
+          var modelStage=document.createElement("div");
+          modelStage.className="hex-hero-model-stage";
+          createHeroBackdropStage(modelStage);
           renderer.domElement.setAttribute("aria-label","全方位に探索できるヒーロー画像");
-          tiltStage.appendChild(renderer.domElement);
-          webglStage.appendChild(tiltStage);
+          modelStage.appendChild(renderer.domElement);
+          webglStage.appendChild(modelStage);
           activeHero.insertBefore(webglStage,activeHero.firstChild);
 
           scene=new THREE.Scene();
