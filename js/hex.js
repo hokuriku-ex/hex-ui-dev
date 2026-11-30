@@ -6278,16 +6278,15 @@ hexReady(function(){
       if(layer.matches(HERO_BACKDROP_SELECTOR)){
         var cloudWidth=3000,cloudHeight=1000;
         var centerY=imageHeight/2;
-        var topCloudBottom=centerY-300;
         if(layer.classList.contains('hex-hero-clip')){
           var clipHeight=800;
-          return {x:(imageWidth-cloudWidth)/2,y:topCloudBottom-clipHeight,
+          return {x:(imageWidth-cloudWidth)/2,y:centerY-300-clipHeight,
             width:cloudWidth,height:clipHeight};
         }
         return {
           x:(imageWidth-cloudWidth)/2,
           y:layer.classList.contains('hex-hero-cloud--top')
-            ?topCloudBottom-cloudHeight:centerY+200,
+            ?centerY-400-cloudHeight:centerY+200,
           width:cloudWidth,height:cloudHeight
         };
       }
