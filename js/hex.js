@@ -3517,6 +3517,7 @@ hexReady(function(){
   var HERO_ZOOM_INTRO_START=1;
   var HERO_ZOOM_AUTO=1;
   var HERO_MODEL_SCALE=.8;
+  var HERO_INITIAL_OFFSET_Y=.1;
   var HERO_ZOOM_MAX=2;
   /* SVG画像内の水平上端。画面上の固定位置ではなく画像内の割合。 */
   var HERO_LAYOUT_ANCHOR_Y=250.94686585/941;
@@ -4539,7 +4540,7 @@ hexReady(function(){
       state.x=nextX;
       state.y=nextY;
       camera.position.x=state.x;
-      camera.position.y=state.y;
+      camera.position.y=state.y+metrics.baseVisibleHeight*HERO_INITIAL_OFFSET_Y;
       camera.updateMatrixWorld();
       if(heroBackdropStage||heroClipStage){
         var backdropOrigin=getHeroBackdropOrigin();
@@ -4575,7 +4576,7 @@ hexReady(function(){
         var ellipseHeight=sourceHeight*layerScale;
         var ellipseX=(metrics.width-ellipseWidth)/2-state.x*metrics.scale;
         var sourceY=(metrics.height-sourceHeight)/2+
-          state.y*metrics.scale;
+          camera.position.y*metrics.scale;
         /* SVGの水平上端を模型グループの中央へ置く。模型側の位置は変えない。 */
         var ellipseY=sourceY+sourceHeight/2-ellipseHeight*HERO_LAYOUT_ANCHOR_Y;
         /* 植栽の下端もSVGの水平上端へ揃える。 */
@@ -5549,7 +5550,7 @@ hexReady(function(){
         clientY-rect.top-characterFocus.circleY)>characterFocus.circleRadius){return null;}
       var imageX=metrics.imageWidth/2+state.x+
         (clientX-rect.left-rect.width/2)/metrics.scale;
-      var imageY=metrics.imageHeight/2-state.y+
+      var imageY=metrics.imageHeight/2-camera.position.y+
         (clientY-rect.top-rect.height/2)/metrics.scale;
       for(var i=heroCharacterBounds.length-1;i>=0;i-=1){
         var bounds=heroCharacterBounds[i],layer=bounds.layer;
@@ -5926,7 +5927,8 @@ hexReady(function(){
       characterFocus.fromY=state.y;
       characterFocus.fromZoom=state.zoom;
       characterFocus.targetX=character.x-metrics.imageWidth/2;
-      characterFocus.targetY=metrics.imageHeight/2-character.y;
+      characterFocus.targetY=metrics.imageHeight/2-character.y-
+        metrics.baseVisibleHeight*HERO_INITIAL_OFFSET_Y;
       characterFocus.active=true;
       characterFocus.maskVisible=true;
       window.clearTimeout(heroCharacterFrameTimer);
@@ -6337,7 +6339,7 @@ hexReady(function(){
     function getHeroBackdropOrigin(){
       return {
         x:metrics.width/2-(metrics.imageWidth/2+state.x)*metrics.scale,
-        y:metrics.height/2-(metrics.imageHeight/2-state.y)*metrics.scale
+        y:metrics.height/2-(metrics.imageHeight/2-camera.position.y)*metrics.scale
       };
     }
 
@@ -6396,7 +6398,8 @@ hexReady(function(){
       heroLayerStyleCache=new WeakMap();
       var baseScale=parseFloat(getHeroLayerDrawStyle(activeHero)['--hex-hero-base-layer-scale'])||1;
       var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1);
-      var originX=(width-imageWidth*scale)/2,originY=(height-imageHeight*scale)/2;
+      var originX=(width-imageWidth*scale)/2;
+      var originY=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y;
       var clip=activeHero.querySelector('.hex-hero-scene > .hex-hero-clip');
       if(heroClipCards&&clip){
         layoutHeroClipCards(heroClipCards,clip,imageWidth,imageHeight,originX,originY,scale);
@@ -6472,7 +6475,8 @@ hexReady(function(){
         var imageWidth=imageSize.width||3000,imageHeight=imageSize.height||1854;
         var baseScale=parseFloat(getComputedStyle(live).getPropertyValue('--hex-hero-base-layer-scale'))||1;
         var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1)*HERO_ZOOM_AUTO;
-        var left=(width-imageWidth*scale)/2,top=(height-imageHeight*scale)/2;
+        var left=(width-imageWidth*scale)/2;
+        var top=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y*HERO_ZOOM_AUTO;
         if(openingCards){
           layoutHeroClipCards(openingCards,clip,imageWidth,imageHeight,left,top,scale);
         }
@@ -6496,7 +6500,7 @@ hexReady(function(){
           var ellipseHeight=imageHeight*scale*baseScale;
           ellipse.style.width=ellipseWidth+'px';ellipse.style.height=ellipseHeight+'px';
           ellipse.style.transform='translate3d('+(width-ellipseWidth)/2+'px,'+
-            (height/2-ellipseHeight*HERO_LAYOUT_ANCHOR_Y)+'px,0)';
+            (top+imageHeight*scale/2-ellipseHeight*HERO_LAYOUT_ANCHOR_Y)+'px,0)';
         }
         root.querySelectorAll('.hex-cloud').forEach(function(cloud){
           var front=cloud.classList.contains('hex-cloud--in-front-of-ellipse');
