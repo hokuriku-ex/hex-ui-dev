@@ -3516,6 +3516,7 @@ hexReady(function(){
   /* Intro zoom temporarily disabled; manual zoom remains 100-200%. */
   var HERO_ZOOM_INTRO_START=1;
   var HERO_ZOOM_AUTO=1;
+  var HERO_MODEL_SCALE=.8;
   var HERO_ZOOM_MAX=2;
   /* SVG画像内の水平上端。画面上の固定位置ではなく画像内の割合。 */
   var HERO_LAYOUT_ANCHOR_Y=250.94686585/941;
@@ -5553,11 +5554,7 @@ hexReady(function(){
       for(var i=heroCharacterBounds.length-1;i>=0;i-=1){
         var bounds=heroCharacterBounds[i],layer=bounds.layer;
         if(!layer.complete||!layer.naturalWidth){continue;}
-        var x=metrics.imageWidth*bounds.x;
-        var bottom=metrics.imageHeight*bounds.bottom;
-        var width=metrics.imageWidth*bounds.width;
-        var height=width*bounds.aspect;
-        var y=metrics.imageHeight-bottom-height;
+        var x=bounds.x,y=bounds.y,width=bounds.width,height=bounds.height;
         if(imageX>=x&&imageX<x+width&&imageY>=y&&imageY<y+height&&
           pointerHitsCharacter(getHeroCharacterFrame(layer),(imageX-x)/width,(imageY-y)/height)){
           return {x:x+width/2,y:y+height/2,kind:bounds.kind};
@@ -6329,7 +6326,12 @@ hexReady(function(){
         x=imageWidth*parseFloat(style['--hex-sprite-x'])/100;
         y=imageHeight-imageHeight*parseFloat(style['--hex-sprite-bottom'])/100-height;
       }
-      return {x:x,y:y,width:width,height:height};
+      return {
+        x:imageWidth/2+(x-imageWidth/2)*HERO_MODEL_SCALE,
+        y:imageHeight/2+(y-imageHeight/2)*HERO_MODEL_SCALE,
+        width:width*HERO_MODEL_SCALE,
+        height:height*HERO_MODEL_SCALE
+      };
     }
 
     function getHeroBackdropOrigin(){
@@ -6643,10 +6645,7 @@ hexReady(function(){
         entry.mesh.scale.set(width,height,1);
         entry.mesh.renderOrder=index+1;
         if(layer.classList.contains('hex-hero-character')){
-          var style=getHeroLayerDrawStyle(layer);
-          heroCharacterBounds.push({layer:layer,x:parseFloat(style['--hex-sprite-x'])/100,
-            bottom:parseFloat(style['--hex-sprite-bottom'])/100,width:parseFloat(style['--hex-sprite-width'])/100,
-            aspect:layer.naturalHeight/layer.naturalWidth,
+          heroCharacterBounds.push({layer:layer,x:rect.x,y:rect.y,width:rect.width,height:rect.height,
             kind:['supervisor','block','sakan','pruning','aluminum','family'].find(function(name){
               return layer.classList.contains('hex-hero-character--'+name);
             })});
@@ -6669,10 +6668,6 @@ hexReady(function(){
       var scale;
       var context;
       var baseLayerScale;
-      var baseLayerWidth;
-      var baseLayerHeight;
-      var baseLayerX;
-      var baseLayerY;
 
       scale=Math.min(1,maxTextureSize/Math.max(naturalWidth,naturalHeight));
       if(!textureCanvas){textureCanvas=document.createElement("canvas");}
@@ -6684,52 +6679,15 @@ hexReady(function(){
       if(!context){return false;}
       baseLayerScale=parseFloat(getHeroLayerDrawStyle(activeHero)["--hex-hero-base-layer-scale"]);
       if(!Number.isFinite(baseLayerScale)||baseLayerScale<=0){baseLayerScale=1;}
-      baseLayerWidth=textureCanvas.width*baseLayerScale;
-      baseLayerHeight=textureCanvas.height*baseLayerScale;
-      baseLayerX=(textureCanvas.width-baseLayerWidth)/2;
-      baseLayerY=(textureCanvas.height-baseLayerHeight)/2;
       context.clearRect(0,0,textureCanvas.width,textureCanvas.height);
-      heroCharacterBounds=[];
-      heroCharacterHitRect=null;
       // Draw the backdrop behind the plinth and other model layers.
       heroLayerImages.forEach(function(layer,index){
-        var style;
-        var x;
-        var bottom;
-        var width;
-        var height;
         if(!layer.complete||!layer.naturalWidth){return;}
-        if(layer.matches(HERO_BACKDROP_SELECTOR)){
-          var rect=getHeroLayerRect(layer,naturalWidth,naturalHeight,baseLayerScale);
-          drawHeroLayer(context,layer,rect.x*scale,rect.y*scale,
-            rect.width*scale,rect.height*scale,index);
-          return;
-        }
-        if(!layer.classList.contains("hex-hero-character")&&
-          !layer.classList.contains("hex-hero-sprite")){
-          drawHeroLayer(context,layer,baseLayerX,baseLayerY,baseLayerWidth,baseLayerHeight,index);
-          return;
-        }
-        style=getHeroLayerDrawStyle(layer);
-        x=parseFloat(style["--hex-sprite-x"]);
-        bottom=parseFloat(style["--hex-sprite-bottom"]);
-        width=parseFloat(style["--hex-sprite-width"]);
-        if(!Number.isFinite(x)||!Number.isFinite(bottom)||
-          !Number.isFinite(width)||width<=0){return;}
-        if(layer.classList.contains("hex-hero-character")){
-          heroCharacterBounds.push({layer:layer,x:x/100,bottom:bottom/100,width:width/100,
-            aspect:layer.naturalHeight/layer.naturalWidth,
-            kind:["supervisor","block","sakan","pruning","aluminum","family"].find(function(name){
-              return layer.classList.contains("hex-hero-character--"+name);
-            })});
-          // Prepare the alpha pixels once, before cursor movement needs them.
-          pointerHitsCharacter(layer,0,0);
-        }
-        x=textureCanvas.width*x/100;
-        bottom=textureCanvas.height*bottom/100;
-        width=textureCanvas.width*width/100;
-        height=width*layer.naturalHeight/layer.naturalWidth;
-        drawHeroLayer(context,layer,x,textureCanvas.height-bottom-height,width,height,index);
+        var rect=getHeroLayerRect(layer,naturalWidth,naturalHeight,baseLayerScale);
+        if(![rect.x,rect.y,rect.width,rect.height].every(Number.isFinite)||
+          rect.width<=0||rect.height<=0)return;
+        drawHeroLayer(context,layer,rect.x*scale,rect.y*scale,
+          rect.width*scale,rect.height*scale,index);
       });
       heroLayerVersion+=1;
       heroLayerPreviewCache=null;
