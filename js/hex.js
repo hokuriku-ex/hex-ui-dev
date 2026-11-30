@@ -6313,7 +6313,7 @@ hexReady(function(){
         var cloudOffset=300,centerY=imageHeight/2;
         var topCloudBottom=centerY-cloudOffset;
         if(layer.classList.contains('hex-hero-clip')){
-          return {x:(imageWidth-cloudWidth)/2,y:topCloudBottom-200,width:cloudWidth,height:500};
+          return {x:(imageWidth-cloudWidth)/2,y:topCloudBottom-300,width:cloudWidth,height:500};
         }
         return {
           x:(imageWidth-cloudWidth)/2,
