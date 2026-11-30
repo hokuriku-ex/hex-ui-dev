@@ -9569,19 +9569,24 @@ html.hex-opening-finishing
   pointer-events:none;
 }
 .hex-hero-scene > .hex-hero-clip-cards{z-index:2;}
+.hex-hero-clip-reveal{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
 .hex-hero-wrap:has(.hex-hero-catch):not(.is-clip-revealed)
-  :is(.hex-hero-clip-reveal,.hex-hero.is-v2-fallback .hex-hero-scene) > :is(.hex-hero-clip,.hex-hero-clip-cards){
+  :is(.hex-hero-clip-reveal,.hex-hero.is-v2-fallback .hex-hero-scene > :is(.hex-hero-clip,.hex-hero-clip-cards)){
   visibility:hidden;
 }
 @media(prefers-reduced-motion:no-preference){
   .hex-hero-wrap.is-clip-revealed
-    :is(.hex-hero-clip-reveal,.hex-hero.is-v2-fallback .hex-hero-scene) > :is(.hex-hero-clip,.hex-hero-clip-cards){
+    :is(.hex-hero-clip-reveal,.hex-hero.is-v2-fallback .hex-hero-scene > :is(.hex-hero-clip,.hex-hero-clip-cards)){
     animation:hex-hero-clip-reveal-down .46s cubic-bezier(.22,1,.36,1) both;
   }
 }
 @keyframes hex-hero-clip-reveal-down{
-  from{clip-path:inset(0 -10% 100%);}
-  to{clip-path:inset(0 -10% -20%);}
+  from{translate:0 calc(0px - var(--hex-viewport-height,100dvh));}
+  to{translate:none;}
 }
 .hex-hero-clip-cards > .hex-card{
   position:absolute!important;

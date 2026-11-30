@@ -6322,9 +6322,12 @@ hexReady(function(){
       heroBackdropStage=document.createElement("div");
       heroBackdropStage.className="hex-hero-backdrop-stage";
       if(sources.some(function(source){return source.classList.contains("hex-hero-clip");})){
+        var clipReveal=document.createElement("div");
+        clipReveal.className="hex-hero-clip-reveal";
         heroClipStage=document.createElement("div");
-        heroClipStage.className="hex-hero-backdrop-stage hex-hero-clip-reveal";
-        modelStage.appendChild(heroClipStage);
+        heroClipStage.className="hex-hero-backdrop-stage";
+        clipReveal.appendChild(heroClipStage);
+        modelStage.appendChild(clipReveal);
       }
       sources.forEach(function(source){
         var rect=getHeroLayerRect(source,size.width,size.height,1);
