@@ -10174,6 +10174,16 @@ html.hex-page-handoff-active:not(.hex-history-navigation) body:has(.pagetitle_ty
   pointer-events:auto;
   touch-action:none;
 }
+.hex-page-yellow-cover[popover]{
+  width:auto;
+  height:auto;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border:0;
+  overflow:visible;
+}
 .hex-page-yellow-cover .hex-simple-loader-label,
 .hex-page-hero-loading-intro .hex-simple-loader-label{
   color:#fff;

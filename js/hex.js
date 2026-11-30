@@ -4812,6 +4812,10 @@ hexReady(function(){
         hero.classList.remove('is-intro-playing','is-intro-departed','is-catch-waiting');
         hero.classList.add('is-intro-complete','is-subtitle-started','is-returned-complete');
         if(catchElement){
+          window.clearTimeout(heroCharacterFrameTimer);
+          heroCharacterFrameTimer=0;
+          heroCharacterFrameStep=0;
+          showHeroCharacterFrame(0);
           catchElement.classList.remove('is-catch-visible');
           catchElement.classList.add('is-exploring');
         }
@@ -6152,13 +6156,25 @@ hexReady(function(){
       });
     }
 
+    function heroCharacterFramesWaitingForTitle(){
+      return catchElement&&hero.classList.contains('is-returned-complete')&&
+        !hero.classList.contains('is-clip-revealed');
+    }
+
+    hero.addEventListener('hex:hero-clips-revealed',function(){
+      heroCharacterFrameStep=1;
+      showHeroCharacterFrame(HERO_CHARACTER_FRAME_ORDER[heroCharacterFrameStep]);
+      queueHeroCharacterFrame();
+    });
+
     function queueHeroCharacterFrame(){
-      if(heroCharacterFrameTimer||heroLayerPop.active||characterFocus.maskVisible||!Array.from(heroCharacterFrames.values()).some(function(animation){
+      if(heroCharacterFrameTimer||heroCharacterFramesWaitingForTitle()||
+        heroLayerPop.active||characterFocus.maskVisible||!Array.from(heroCharacterFrames.values()).some(function(animation){
         return animation.images;
       }))return;
       heroCharacterFrameTimer=window.setTimeout(function(){
         heroCharacterFrameTimer=0;
-        if(!ready||!hero.isConnected)return;
+        if(!ready||!hero.isConnected||heroCharacterFramesWaitingForTitle())return;
         if(!document.hidden&&heroRenderVisible&&!welcomeActive&&!heroAnchorDeparted&&
           !document.documentElement.classList.contains('hex-opening-lock')){
           heroCharacterFrameStep=(heroCharacterFrameStep+1)%HERO_CHARACTER_FRAME_ORDER.length;
@@ -11363,6 +11379,7 @@ hexReady(function(){
         returnedHeroTitleTimer=null;
         copy.classList.remove('is-return-title-visible');
         hero.classList.add('is-clip-revealed');
+        hero.dispatchEvent(new Event('hex:hero-clips-revealed'));
       },getOpeningSceneDuration(7));
     }
     waitForTitle();
@@ -18471,6 +18488,7 @@ hexReady(function(){
     try{url=new URL(link.href,location.href);}catch(error){return;}
     var replayIntro=link.dataset.hexReplayIntro==='true';
     var closeMenu=link._hexCloseMenu;
+    var cardModal=link.closest('.hex-hero-card-modal[open]');
     if(url.origin!==location.origin||!/^https?:$/.test(url.protocol)||
       !replayIntro&&url.pathname===location.pathname&&url.search===location.search)return;
     if(cover){event.preventDefault();return;}
@@ -18506,6 +18524,16 @@ hexReady(function(){
     var origin=' at '+x+'px '+y+'px)';
     cover.style.clipPath='circle('+radius+'px'+origin;
     document.body.appendChild(cover);
+    if(cardModal){
+      try{
+        // A modal dialog sits in the browser's top layer, above document z-index.
+        cover.setAttribute('popover','manual');
+        cover.showPopover();
+      }catch(error){
+        cover.removeAttribute('popover');
+        cardModal.close();
+      }
+    }
     root.classList.add('hex-page-yellow-covering');
     document.dispatchEvent(new Event('hex:page-cover-start'));
     var lenis=window.hexMotion&&window.hexMotion.lenis;
@@ -18522,6 +18550,7 @@ hexReady(function(){
       Promise.all([animation.finished,preparedIntro]).then(function(results){
         if(run!==sequence)return;
         var introPreview=results[1];
+        if(cardModal&&cardModal.open)cardModal.close();
         // 拡大途中も背景ごとメニューを残し、黄色で覆い終えてから閉じる。
         if(closeMenu)closeMenu();
         if(replayIntro){
