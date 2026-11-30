@@ -4128,7 +4128,7 @@ body,
 .hex-opening-intro-hero-scene>.hex-cloud-layer .hex-cloud--in-front-of-ellipse{z-index:2;}
 html body .hex-opening .hex-opening-intro-stage.is-hero-scene .hex-opening-intro-catch{
   inset:auto 0;
-  top:calc((100% - var(--hex-hero-anchor-height,0px)) / 2);
+  top:calc((100% - var(--hex-hero-anchor-height,0px)) / 4);
   width:min(90vw,960px);
   margin:0 auto;
   padding:0;
@@ -4139,7 +4139,7 @@ html body .hex-opening .hex-opening-intro-stage.is-hero-scene .hex-opening-intro
 }
 @media screen and (max-width:768px){
   html body .hex-opening .hex-opening-intro-stage.is-hero-scene .hex-opening-intro-catch{
-    top:calc((100% + var(--header_height_smartphone,80px) - var(--hex-hero-anchor-height,0px)) / 2);
+    top:calc((100% + var(--header_height_smartphone,80px) - var(--hex-hero-anchor-height,0px)) / 4);
     max-width:calc(100% - 32px);
   }
 }
@@ -5273,7 +5273,7 @@ html body
 /* キャッチコピー共通 */
 .hex-hero-catch{
   position:absolute;
-  top:calc((100% - var(--hex-hero-anchor-height,0px)) / 2);
+  top:calc((100% - var(--hex-hero-anchor-height,0px)) / 4);
   right:0;
   left:0;
   z-index:3;
