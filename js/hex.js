@@ -4743,7 +4743,7 @@ hexReady(function(){
     }
 
     function resetHero(withFade,completed){
-      hero.classList.remove('is-returned-complete');
+      hero.classList.remove('is-returned-complete','is-clip-revealed');
       heroAnchorDeparted=false;
       /* Safariの履歴復元中の一時的な位置変化を、上方向の手動スクロールと扱わない。 */
       if(isSp()&&(spHistoryBody||spHistoryRestoring))return;
@@ -4874,6 +4874,7 @@ hexReady(function(){
       var snapshotContext=snapshotCanvas.getContext("2d");
       [heroBackdropStage,heroClipStage].forEach(function(layer){
         if(!layer)return;
+        if(layer===heroClipStage&&catchElement&&!hero.classList.contains('is-clip-revealed'))return;
         var backdrop=layer.cloneNode(true);
         backdrop.inert=true;
         snapshot.appendChild(backdrop);
@@ -6322,7 +6323,7 @@ hexReady(function(){
       heroBackdropStage.className="hex-hero-backdrop-stage";
       if(sources.some(function(source){return source.classList.contains("hex-hero-clip");})){
         heroClipStage=document.createElement("div");
-        heroClipStage.className="hex-hero-backdrop-stage";
+        heroClipStage.className="hex-hero-backdrop-stage hex-hero-clip-reveal";
         modelStage.appendChild(heroClipStage);
       }
       sources.forEach(function(source){
@@ -6419,7 +6420,8 @@ hexReady(function(){
       var images=document.createElement('div');
       images.className='hex-opening-intro-hero-images';
       root.appendChild(images);
-      var layers=Array.from(live.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR)).concat([plinth,
+      var layers=Array.from(live.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR))
+        .filter(function(layer){return !layer.classList.contains('hex-hero-clip');}).concat([plinth,
         live.querySelector('.hex-hero-house,.hex-hero-house-layer > img'),
         live.querySelector('.hex-hero-character--family')
       ]).filter(Boolean);
@@ -6431,13 +6433,6 @@ hexReady(function(){
         images.appendChild(copy);
         return copy;
       });
-      var clip=live.querySelector('.hex-hero-scene > .hex-hero-clip');
-      var openingCards=null;
-      if(heroClipCards&&clip){
-        openingCards=heroClipCards.cloneNode(true);
-        openingCards.inert=true;
-        copies[layers.indexOf(clip)].before(openingCards);
-      }
       function sync(){
         var width=root.clientWidth||live.clientWidth;
         var height=root.clientHeight||live.clientHeight;
@@ -6448,9 +6443,6 @@ hexReady(function(){
         var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1)*HERO_ZOOM_AUTO;
         var left=(width-imageWidth*scale)/2;
         var top=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y*HERO_ZOOM_AUTO;
-        if(openingCards){
-          layoutHeroClipCards(openingCards,clip,imageWidth,imageHeight,left,top,scale);
-        }
         root.style.setProperty('--hex-hero-decoration-height',height+'px');
         layers.forEach(function(layer,index){
           if(!layer.naturalWidth)return;
@@ -10400,6 +10392,7 @@ hexReady(function(){
       hero.classList.add('is-intro-complete');
       var copy=hero.querySelector('.hex-hero-catch');
       if(copy){copy.classList.add('is-exploring');}
+      hero.classList.add('is-clip-revealed');
       try{
         sessionStorage.setItem(HERO_INTRO_COMPLETE_KEY,"1");
       }catch(error){}
@@ -10412,7 +10405,7 @@ hexReady(function(){
     heroIntroStarted=false;
     heroIntroDeparted=false;
     var hero=document.querySelector('.hex-hero-wrap');
-    hero.classList.remove('is-intro-departed','is-intro-complete','is-intro-playing');
+    hero.classList.remove('is-intro-departed','is-intro-complete','is-intro-playing','is-clip-revealed');
     var copy=hero.querySelector('.hex-hero-catch');
     if(copy){copy.classList.remove('is-catch-visible','is-exploring');}
     if(sharedNav){sharedNav.hidden=false;}
@@ -11295,6 +11288,7 @@ hexReady(function(){
     var copy=hero&&hero.querySelector('.hex-hero-catch');
     var run=++heroCatchRun;
     if(!copy)return;
+    hero.classList.remove('is-clip-revealed');
 
     function waitForTitle(){
       if(run!==heroCatchRun||heroIntroDeparted||!hero.isConnected||
@@ -11308,6 +11302,7 @@ hexReady(function(){
       returnedHeroTitleTimer=window.setTimeout(function(){
         returnedHeroTitleTimer=null;
         copy.classList.remove('is-return-title-visible');
+        hero.classList.add('is-clip-revealed');
       },getOpeningSceneDuration(7));
     }
     waitForTitle();
@@ -12507,7 +12502,7 @@ hexReady(function(){
         document.body.insertBefore(opening._hexOpeningHost,document.body.firstChild);
         startOpeningCurtainSequence(opening,introStage,slideStage,messageStage,true,target,function(){
           var hero=document.querySelector('.hex-hero-wrap');
-          hero.classList.remove('is-intro-playing','is-intro-complete');
+          hero.classList.remove('is-intro-playing','is-intro-complete','is-clip-revealed');
           var copy=hero.querySelector('.hex-hero-catch');
           if(copy){copy.classList.remove('is-catch-visible','is-exploring');}
           document.dispatchEvent(new Event('hex:hero-intro-reset'));
