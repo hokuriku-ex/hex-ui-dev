@@ -3145,9 +3145,7 @@ div[hex-sp]{
 
 /* 開幕と読み込み中はヘッダーのロゴとメニューアイコンを白にする。 */
 html:is(.hex-opening-pending,.hex-opening-lock,.hex-opening-finishing,.hex-hero-display-wait:has(.hex-direct-hero-cover)):not(.hex-page-yellow-covering,:has(.bg_contactbutton.hex-menu-open))
-  :is(.headermenu_type8 .headermenu_logo img,.bg_contactbutton > .menu_button .bg_svg svg),
-html.hex-hero-manual-lock:not(.hex-opening-lock,.hex-opening-finishing,.hex-page-yellow-covering):has(.bg_contactbutton.hex-menu-open)
-  .headermenu_type8 .headermenu_logo img{
+  :is(.headermenu_type8 .headermenu_logo img,.bg_contactbutton > .menu_button .bg_svg svg){
   filter:brightness(0) invert(1)!important;
 }
 
