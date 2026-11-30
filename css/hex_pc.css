@@ -2257,16 +2257,16 @@ div[hex-sp]{
   inset:0;
   z-index:10;
 }
-.hex-card:has(.hex-card-title-link[href]):hover .hex-card-title-link,
-.hex-card:has(.hex-card-title-link[href]):hover .hex-link-detail,
-.hex-card:has(.hex-card-title-link[href]):hover .hex-link-icon{
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-card-title-link,
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-link-detail,
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-link-icon{
   color:#f7d04f!important;
   text-decoration:none!important;
 }
-.hex-card:has(.hex-card-title-link[href]):hover .hex-card-head::before{
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-card-head::before{
   width:100%;
 }
-.hex-card:has(.hex-card-title-link[href]):hover .hex-link-icon{
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-link-icon{
   transform:translateX(3px);
 }
 .hex-card.dark{
@@ -2329,7 +2329,7 @@ div[hex-sp]{
     left bottom / 0 2px no-repeat;
   transition:background-size .3s ease;
 }
-.hex-card:has(.hex-card-title-link[href]):hover .hex-card-head{
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-card-head{
   background-size:100% 2px;
 }
 .hex-card.dark .hex-card-head{
@@ -2372,13 +2372,16 @@ div[hex-sp]{
     color .25s ease,
     transform .25s ease;
 }
-.hex-card:has(.hex-card-title-link[href]):hover .hex-card-title-link,
-.hex-card:has(.hex-card-title-link[href]):hover .hex-link-detail,
-.hex-card:has(.hex-card-title-link[href]):hover .hex-link-icon{
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-card-title-link,
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-link-detail,
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-link-icon,
+.hex-hero-card-modal-content .hex-card-title-link[href]:hover,
+.hex-hero-card-modal-content .hex-card-title-link[href]:hover .hex-link-icon{
   color:#f7d04f!important;
   text-decoration:none!important;
 }
-.hex-card:has(.hex-card-title-link[href]):hover .hex-link-icon{
+.hex-card:has(.hex-card-title-link[href]):hover:not(:where(.hex-hero-card-modal-content *)) .hex-link-icon,
+.hex-hero-card-modal-content .hex-card-title-link[href]:hover .hex-link-icon{
   transform:translateX(3px);
 }
 .hex-card-text{
@@ -9682,7 +9685,9 @@ html.hex-opening-finishing
 }
 .hex-hero-card-modal-content .hex-card-text{white-space:pre-line;}
 .hex-hero-card-modal-content .hex-card:has(.hex-card-title-link[href]){cursor:auto;}
+.hex-hero-card-modal-content .hex-card-title-link[href]{display:inline-flex;}
 .hex-hero-card-modal-content .hex-card-title-link[href]::after{content:none;}
+.hex-hero-card-modal-content .hex-card-head:has(.hex-card-title-link[href]:hover){background-size:100% 2px;}
 .hex-hero-card-modal-content .hex-link-detail{display:none;}
 :is(html,body):has(.hex-hero-card-modal[open]){overflow:hidden!important;}
 @media(prefers-reduced-motion:no-preference){
