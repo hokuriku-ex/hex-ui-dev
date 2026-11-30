@@ -9837,7 +9837,9 @@ body > .hex-v2-handoff{z-index:198;}
 .hex-hero,
 .hex-v2-handoff,
 .hex-opening-intro-hero-scene{
-  background:#f7f1e1;
+  background:linear-gradient(to bottom,
+    #a0d8ef calc(var(--hex-hero-gradient-center,60%) - var(--hex-hero-gradient-fade,20%)),
+    #f7f1e1 var(--hex-hero-gradient-center,60%));
 }
 :is(.hex-hero,.hex-v2-handoff,.hex-opening-intro-hero-scene) > .hex-cloud-layer{
   display:none;

@@ -3519,6 +3519,7 @@ hexReady(function(){
   var HERO_MODEL_SCALE=.8;
   var HERO_INITIAL_OFFSET_Y=.1;
   var HERO_ZOOM_MAX=2;
+  var HERO_BACKGROUND_FADE_RATIO=400/1854;
   /* SVG画像内の水平上端。画面上の固定位置ではなく画像内の割合。 */
   var HERO_LAYOUT_ANCHOR_Y=250.94686585/941;
   /* 楕円より手前の雲２枚と奥の雲４枚の縦追従率。 */
@@ -4528,6 +4529,12 @@ hexReady(function(){
       if(reduced||bottomIntroProgress>=1){bottomIntroComplete=true;}
     }
 
+    function setHeroBackgroundGradient(element,centerY,layerHeight){
+      // Match the old ellipse.svg fade length, ending at the projected model center.
+      element.style.setProperty('--hex-hero-gradient-center',centerY+'px');
+      element.style.setProperty('--hex-hero-gradient-fade',layerHeight*HERO_BACKGROUND_FADE_RATIO+'px');
+    }
+
     function setCamera(){
       var nextX;
       var nextY;
@@ -4543,6 +4550,8 @@ hexReady(function(){
       camera.position.x=state.x;
       camera.position.y=state.y+metrics.baseVisibleHeight*HERO_INITIAL_OFFSET_Y;
       camera.updateMatrixWorld();
+      setHeroBackgroundGradient(activeHero,metrics.height/2+camera.position.y*metrics.scale,
+        metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
       if(heroBackdropStage||heroClipStage){
         var backdropOrigin=getHeroBackdropOrigin();
         var backdropTransform="translate3d("+backdropOrigin.x+"px,"+
@@ -4854,6 +4863,8 @@ hexReady(function(){
       renderer.render(scene,camera);
       snapshot=document.createElement("div");
       snapshot.className="hex-v2-handoff";
+      setHeroBackgroundGradient(snapshot,metrics.height/2+camera.position.y*metrics.scale,
+        metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
       snapshot.style.visibility="hidden";
       snapshot.setAttribute("aria-hidden","true");
       /* 楕円と各雲の見た目・重なり順を固定して丸演出へ渡す。 */
@@ -6447,6 +6458,7 @@ hexReady(function(){
       var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1);
       var originX=(width-imageWidth*scale)/2;
       var originY=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y;
+      setHeroBackgroundGradient(activeHero,originY+imageHeight*scale/2,imageHeight*scale*baseScale);
       var clip=activeHero.querySelector('.hex-hero-scene > .hex-hero-clip');
       if(heroClipCards&&clip){
         layoutHeroClipCards(heroClipCards,clip,imageWidth,imageHeight,originX,originY,scale);
@@ -6483,7 +6495,6 @@ hexReady(function(){
       var root=document.createElement('div');
       root.className='hex-opening-intro-hero-scene';
       root.setAttribute('aria-hidden','true');
-      root.style.background=getComputedStyle(live).background;
       Array.from(live.children).forEach(function(child){
         if(!child.matches('.hex-cloud-layer,.hex-hero-ellipse'))return;
         var copy=child.cloneNode(true);
@@ -6518,6 +6529,7 @@ hexReady(function(){
         var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1)*HERO_ZOOM_AUTO;
         var left=(width-imageWidth*scale)/2;
         var top=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y*HERO_ZOOM_AUTO;
+        setHeroBackgroundGradient(root,top+imageHeight*scale/2,imageHeight*scale*baseScale);
         root.style.setProperty('--hex-hero-decoration-height',height+'px');
         layers.forEach(function(layer,index){
           if(!layer.naturalWidth)return;
