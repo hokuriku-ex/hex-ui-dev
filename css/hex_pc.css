@@ -9538,6 +9538,20 @@ html.hex-opening-finishing
 
 .hex-hero-wrap{height:var(--hex-viewport-height,100dvh)!important;min-height:var(--hex-viewport-height,100dvh)!important}
 .hex-hero-sticky{position:relative!important;top:auto!important;height:var(--hex-viewport-height,100dvh)!important;overflow:hidden!important;touch-action:auto}
+.hex-hero-wrap.is-v2-ready:not(.is-welcome-transition,.is-intro-departed) .hex-hero-sticky::after{
+  --hex-hero-frame-mask:
+    linear-gradient(to bottom,#000c,transparent 160px,transparent calc(100% - 160px),#000),
+    linear-gradient(to right,#000a,transparent 80px,transparent calc(100% - 80px),#000a);
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  -webkit-mask-image:var(--hex-hero-frame-mask);
+  mask-image:var(--hex-hero-frame-mask);
+}
 .hex-hero{width:100%!important;max-width:100%!important;height:calc(var(--hex-viewport-height,100dvh) - var(--header_height,80px))!important;margin-top:var(--header_height,80px)!important}
 .hex-webgl-stage{position:absolute;inset:0;z-index:2;overflow:hidden;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;opacity:1;background:transparent}
 .hex-webgl-stage.is-dragging{cursor:grabbing}
