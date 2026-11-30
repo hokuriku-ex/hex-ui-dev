@@ -5144,13 +5144,13 @@ html body
   transform-origin:center center;
   will-change:transform;
 }
-.hex-hero-scene > .hex-hero-cloud{
+.hex-hero-scene > :is(.hex-hero-cloud,.hex-hero-clip){
   position:absolute;
   display:none;
   max-width:none;
   pointer-events:none;
 }
-.hex-hero.is-v2-fallback .hex-hero-scene > .hex-hero-cloud{
+.hex-hero.is-v2-fallback .hex-hero-scene > :is(.hex-hero-cloud,.hex-hero-clip){
   display:block;
 }
 
@@ -9539,14 +9539,14 @@ html.hex-opening-finishing
 .hex-webgl-stage.is-dragging{cursor:grabbing}
 .hex-webgl-stage.is-resetting{animation:hex-v2-hero-reset .7s ease both}
 @keyframes hex-v2-hero-reset{from{opacity:.15}to{opacity:1}}
-.hex-hero-cloud-stage{
+.hex-hero-backdrop-stage{
   position:absolute;
   top:0;
   left:0;
   pointer-events:none;
   transform-origin:0 0;
 }
-.hex-hero-cloud-stage > .hex-hero-cloud{
+.hex-hero-backdrop-stage > :is(.hex-hero-cloud,.hex-hero-clip){
   position:absolute;
   display:block;
   max-width:none;

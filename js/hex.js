@@ -3660,8 +3660,9 @@ hexReady(function(){
     var heroLayerPopOrder=new Map();
     var heroLayerStyleCache=new WeakMap();
     var heroLayerPopGroupCount=0;
-    var HERO_CLOUD_SELECTOR=".hex-hero-scene > .hex-hero-cloud";
-    var HERO_LAYER_STATIC_SELECTOR=".hex-hero-cloud,.hex-hero-plinth-image,.hex-hero-bg img,.hex-hero-character--family,"+
+    var HERO_BACKDROP_SELECTOR=":is(.hex-hero-cloud,.hex-hero-clip)";
+    var HERO_BACKDROP_SOURCE_SELECTOR=".hex-hero-scene > "+HERO_BACKDROP_SELECTOR;
+    var HERO_LAYER_STATIC_SELECTOR=HERO_BACKDROP_SELECTOR+",.hex-hero-plinth-image,.hex-hero-bg img,.hex-hero-character--family,"+
       ".hex-hero-house,.hex-hero-house-layer > img";
     var HERO_LAYER_POP_SELECTORS=[
       ".hex-hero-drawing,.hex-hero-character--supervisor",
@@ -3684,8 +3685,8 @@ hexReady(function(){
     var heroTextureUpdateFrame=0;
     var heroLayerPreviewCache=null;
     var webglStage=null;
-    var heroCloudStage=null;
-    var heroCloudLayers=[];
+    var heroBackdropStage=null;
+    var heroBackdropLayers=[];
     var renderer=null;
     var scene=null;
     var camera=null;
@@ -4538,10 +4539,10 @@ hexReady(function(){
       camera.position.x=state.x;
       camera.position.y=state.y;
       camera.updateMatrixWorld();
-      if(heroCloudStage){
-        var cloudOrigin=getHeroCloudOrigin();
-        heroCloudStage.style.transform="translate3d("+cloudOrigin.x+"px,"+
-          cloudOrigin.y+"px,0) scale("+metrics.scale+")";
+      if(heroBackdropStage){
+        var backdropOrigin=getHeroBackdropOrigin();
+        heroBackdropStage.style.transform="translate3d("+backdropOrigin.x+"px,"+
+          backdropOrigin.y+"px,0) scale("+metrics.scale+")";
       }
       /* 最初の雲の位置を保ち、縦だけ手前・奥ごとに追従率を変える。 */
       clouds.forEach(function(cloud){
@@ -4867,16 +4868,16 @@ hexReady(function(){
       snapshotCanvas.width=Math.max(1,Math.round(metrics.width*ratio));
       snapshotCanvas.height=Math.max(1,Math.round(metrics.height*ratio));
       var snapshotContext=snapshotCanvas.getContext("2d");
-      if(heroCloudStage){
-        var cloudOrigin=getHeroCloudOrigin();
+      if(heroBackdropStage){
+        var backdropOrigin=getHeroBackdropOrigin();
         snapshotContext.save();
         snapshotContext.scale(snapshotCanvas.width/metrics.width,snapshotCanvas.height/metrics.height);
-        snapshotContext.translate(cloudOrigin.x,cloudOrigin.y);
+        snapshotContext.translate(backdropOrigin.x,backdropOrigin.y);
         snapshotContext.scale(metrics.scale,metrics.scale);
-        heroCloudLayers.forEach(function(cloud){
-          var rect=cloud.rect;
-          if(cloud.source.complete&&cloud.source.naturalWidth){
-            snapshotContext.drawImage(cloud.source,rect.x,rect.y,rect.width,rect.height);
+        heroBackdropLayers.forEach(function(layer){
+          var rect=layer.rect;
+          if(layer.source.complete&&layer.source.naturalWidth){
+            snapshotContext.drawImage(layer.source,rect.x,rect.y,rect.width,rect.height);
           }
         });
         snapshotContext.restore();
@@ -6307,13 +6308,17 @@ hexReady(function(){
     }
 
     function getHeroLayerRect(layer,imageWidth,imageHeight,baseScale){
-      if(layer.classList.contains('hex-hero-cloud')){
+      if(layer.matches(HERO_BACKDROP_SELECTOR)){
         var cloudWidth=3000,cloudHeight=1000;
         var cloudOffset=300,centerY=imageHeight/2;
+        var topCloudBottom=centerY-cloudOffset;
+        if(layer.classList.contains('hex-hero-clip')){
+          return {x:(imageWidth-cloudWidth)/2,y:topCloudBottom-200,width:cloudWidth,height:500};
+        }
         return {
           x:(imageWidth-cloudWidth)/2,
           y:layer.classList.contains('hex-hero-cloud--top')
-            ?centerY-cloudOffset-cloudHeight:centerY+cloudOffset,
+            ?topCloudBottom-cloudHeight:centerY+cloudOffset,
           width:cloudWidth,height:cloudHeight
         };
       }
@@ -6329,21 +6334,21 @@ hexReady(function(){
       return {x:x,y:y,width:width,height:height};
     }
 
-    function getHeroCloudOrigin(){
+    function getHeroBackdropOrigin(){
       return {
         x:metrics.width/2-(metrics.imageWidth/2+state.x)*metrics.scale,
         y:metrics.height/2-(metrics.imageHeight/2-state.y)*metrics.scale
       };
     }
 
-    function createHeroCloudStage(){
-      var sources=Array.from(activeHero.querySelectorAll(HERO_CLOUD_SELECTOR));
+    function createHeroBackdropStage(){
+      var sources=Array.from(activeHero.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR));
       if(!sources.length)return;
       var size=getHeroSourceCanvasSize(sourceImage);
-      heroCloudStage=document.createElement("div");
-      heroCloudStage.className="hex-hero-cloud-stage";
-      heroCloudStage.setAttribute("aria-hidden","true");
-      heroCloudLayers=sources.map(function(source){
+      heroBackdropStage=document.createElement("div");
+      heroBackdropStage.className="hex-hero-backdrop-stage";
+      heroBackdropStage.setAttribute("aria-hidden","true");
+      heroBackdropLayers=sources.map(function(source){
         var rect=getHeroLayerRect(source,size.width,size.height,1);
         var image=source.cloneNode(false);
         image.removeAttribute("id");
@@ -6353,10 +6358,10 @@ hexReady(function(){
         image.style.top=rect.y+"px";
         image.style.width=rect.width+"px";
         image.style.height=rect.height+"px";
-        heroCloudStage.appendChild(image);
+        heroBackdropStage.appendChild(image);
         return {source:source,rect:rect};
       });
-      webglStage.appendChild(heroCloudStage);
+      webglStage.appendChild(heroBackdropStage);
     }
 
     function syncHeroFallbackLayout(){
@@ -6413,7 +6418,7 @@ hexReady(function(){
       var images=document.createElement('div');
       images.className='hex-opening-intro-hero-images';
       root.appendChild(images);
-      var layers=Array.from(live.querySelectorAll(HERO_CLOUD_SELECTOR)).concat([plinth,
+      var layers=Array.from(live.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR)).concat([plinth,
         live.querySelector('.hex-hero-house,.hex-hero-house-layer > img'),
         live.querySelector('.hex-hero-character--family')
       ]).filter(Boolean);
@@ -6563,7 +6568,7 @@ hexReady(function(){
       });
       heroLayerImages.forEach(function(layer,index){
         if(!layer.complete||!layer.naturalWidth)return;
-        if(layer.classList.contains("hex-hero-cloud"))return;
+        if(layer.matches(HERO_BACKDROP_SELECTOR))return;
         var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale);
         var entry=heroLayerMeshes.get(layer);
         var key=(layer.currentSrc||layer.src)+'|'+layer.naturalWidth+'x'+layer.naturalHeight;
@@ -6651,7 +6656,7 @@ hexReady(function(){
       context.clearRect(0,0,textureCanvas.width,textureCanvas.height);
       heroCharacterBounds=[];
       heroCharacterHitRect=null;
-      // Draw the clouds behind the plinth and other model layers.
+      // Draw the backdrop behind the plinth and other model layers.
       heroLayerImages.forEach(function(layer,index){
         var style;
         var x;
@@ -6659,7 +6664,7 @@ hexReady(function(){
         var width;
         var height;
         if(!layer.complete||!layer.naturalWidth){return;}
-        if(layer.classList.contains("hex-hero-cloud")){
+        if(layer.matches(HERO_BACKDROP_SELECTOR)){
           var rect=getHeroLayerRect(layer,naturalWidth,naturalHeight,baseLayerScale);
           drawHeroLayer(context,layer,rect.x*scale,rect.y*scale,
             rect.width*scale,rect.height*scale,index);
@@ -6755,8 +6760,8 @@ hexReady(function(){
       if(renderer){renderer.dispose();}
       if(webglStage&&webglStage.parentNode){webglStage.remove();}
       webglStage=null;
-      heroCloudStage=null;
-      heroCloudLayers=[];
+      heroBackdropStage=null;
+      heroBackdropLayers=[];
       renderer=null;
       scene=null;
       camera=null;
@@ -6772,10 +6777,10 @@ hexReady(function(){
         ".hex-hero-scene > .hex-hero-sprite,"+
         ".hex-hero-scene > .hex-hero-character"
       ));
-      // Composite the clouds behind the plinth, which still defines the source canvas.
+      // Keep the backdrop behind the plinth, which still defines the source canvas.
       heroLayerImages=heroLayerImages.filter(function(layer){return layer!==sourceImage;});
       if(sourceImage)heroLayerImages.unshift(sourceImage);
-      heroLayerImages=Array.from(activeHero.querySelectorAll(HERO_CLOUD_SELECTOR)).concat(heroLayerImages);
+      heroLayerImages=Array.from(activeHero.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR)).concat(heroLayerImages);
       heroLayerImages.forEach(loadHeroCharacterFrames);
       // Assign pop timing separately; never sort the compositing array.
       heroLayerPopOrder.clear();
@@ -6881,7 +6886,7 @@ hexReady(function(){
           }
           renderer.setClearColor(0xffffff,0);
           renderer.outputColorSpace=THREE.SRGBColorSpace;
-          createHeroCloudStage();
+          createHeroBackdropStage();
           renderer.domElement.setAttribute("aria-label","全方位に探索できるヒーロー画像");
           webglStage.appendChild(renderer.domElement);
           activeHero.insertBefore(webglStage,activeHero.firstChild);
