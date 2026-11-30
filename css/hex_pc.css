@@ -9608,7 +9608,7 @@ html.hex-opening-finishing
   border:1px solid #e9e4dc!important;
   border-radius:8px;
   background:#fffef9!important;
-  box-shadow:3px 7px 12px #46382542;
+  box-shadow:2px 4px 9px #46382526;
   transform:translateX(-50%) rotate(var(--hex-clip-angle));
   transform-origin:50% 0;
 }
