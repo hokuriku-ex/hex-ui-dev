@@ -6403,6 +6403,8 @@ hexReady(function(){
       var expandedCard=card.cloneNode(true);
       expandedCard.querySelector('.hex-hero-card-open').remove();
       expandedCard.querySelectorAll('a[inert]').forEach(function(link){link.inert=false;});
+      var titleIcon=expandedCard.querySelector('.hex-card-title-link .hex-link-icon i');
+      if(titleIcon)titleIcon.className=window.hexIconClass('internal');
       var photos=expandedCard.querySelector('.hex-card-image.has-slideshow');
       if(photos){
         var activePhoto=photos.querySelector('img.is-active')||photos.querySelector('img');
