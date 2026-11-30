@@ -6309,7 +6309,7 @@ hexReady(function(){
     function getHeroLayerRect(layer,imageWidth,imageHeight,baseScale){
       if(layer.classList.contains('hex-hero-cloud')){
         var cloudWidth=3000,cloudHeight=1000;
-        var cloudOffset=200,centerY=imageHeight/2;
+        var cloudOffset=300,centerY=imageHeight/2;
         return {
           x:(imageWidth-cloudWidth)/2,
           y:layer.classList.contains('hex-hero-cloud--top')
