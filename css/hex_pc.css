@@ -3700,6 +3700,7 @@ html.hex-hero-manual-lock:not(.hex-opening-lock,.hex-opening-finishing,.hex-page
 
 /* 閉じるボタン */
 .hex-calendar-modal-close,
+.hex-hero-card-modal-close,
 .hex-character-focus-close{
   position:absolute;
   top:24px;
@@ -3727,6 +3728,7 @@ html.hex-hero-manual-lock:not(.hex-opening-lock,.hex-opening-finishing,.hex-page
     transform .25s ease;
 }
 .hex-calendar-modal-close:hover,
+.hex-hero-card-modal-close:hover,
 .hex-character-focus-close:hover{
   border:2px solid #f7d04f!important;
   color:#f7d04f!important;
@@ -3734,6 +3736,7 @@ html.hex-hero-manual-lock:not(.hex-opening-lock,.hex-opening-finishing,.hex-page
   transform:rotate(90deg);
 }
 .hex-calendar-modal-close:focus-visible,
+.hex-hero-card-modal-close:focus-visible,
 .hex-character-focus-close:focus-visible{
   outline:2px solid #265ab0!important;
   outline-offset:3px;
@@ -9637,8 +9640,64 @@ html.hex-opening-finishing
   line-height:1.35;
 }
 .hex-hero-clip-cards :is(.hex-card-text,.hex-link-detail){display:none!important;}
-.hex-hero-clip-cards a[href]{pointer-events:auto;}
+.hex-hero-card-open{
+  position:absolute;
+  inset:0;
+  z-index:11;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:inherit;
+  background:transparent;
+  cursor:pointer;
+  pointer-events:auto;
+}
 .hex-hero-clip-cards .hex-card:focus-within{outline:3px solid #265ab0;outline-offset:2px;}
+.hex-hero-card-modal{
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:min(760px,calc(100% - 32px));
+  max-height:calc(var(--hex-viewport-height,100dvh) - 32px);
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-radius:8px;
+  background:#fffef9;
+  color:#203459;
+  box-shadow:0 24px 70px rgba(0,0,0,.28);
+}
+.hex-hero-card-modal::backdrop{background:rgba(10,10,10,.72);}
+.hex-hero-card-modal-panel{position:relative;padding:clamp(12px,3vw,24px);}
+.hex-hero-card-modal-close{top:16px;right:16px;}
+.hex-hero-card-modal-content > img{
+  display:block;
+  width:100%;
+  max-height:58dvh;
+  object-fit:contain;
+  background:#f1e8d5;
+  border-radius:4px;
+}
+.hex-hero-card-modal-content > h2{margin:16px 0 0;color:#265ab0;font-size:clamp(18px,3vw,26px);line-height:1.4;}
+.hex-hero-card-modal-content > p{margin:8px 0 0;white-space:pre-line;}
+.hex-hero-card-modal-link{display:inline-block;margin-top:12px;color:#265ab0;font-weight:700;}
+:is(html,body):has(.hex-hero-card-modal[open]){overflow:hidden!important;}
+@media(prefers-reduced-motion:no-preference){
+  .hex-hero-card-modal[open]{animation:hex-hero-card-modal-in .3s ease both;}
+  .hex-hero-card-modal[open]::backdrop{animation:hex-hero-card-backdrop-in .3s ease both;}
+}
+@keyframes hex-hero-card-modal-in{
+  from{opacity:0;transform:translateY(20px) scale(.92);}
+  to{opacity:1;transform:none;}
+}
+@keyframes hex-hero-card-backdrop-in{
+  from{opacity:0;}
+  to{opacity:1;}
+}
 .hex-hero-model-stage{
   position:absolute;
   inset:0;

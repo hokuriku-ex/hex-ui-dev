@@ -3690,6 +3690,7 @@ hexReady(function(){
     var heroBackdropStage=null;
     var heroClipStage=null;
     var heroClipCards=null;
+    var heroCardModal=null;
     var renderer=null;
     var scene=null;
     var camera=null;
@@ -5380,7 +5381,7 @@ hexReady(function(){
         return;
       }
       if(hexIsDesktopHeroHeaderTarget(event.target)||
-        (event.target&&event.target.closest(".hex-character-copy-stage,.hex-hero-guide"))){return;}
+        (event.target&&event.target.closest(".hex-character-copy-stage,.hex-hero-guide,.hex-hero-card-modal"))){return;}
       if(handledWheelEvents&&handledWheelEvents.has(event)){return;}
       if(handledWheelEvents){handledWheelEvents.add(event);}
       if(Math.abs(event.deltaX)+Math.abs(event.deltaY)<2){return;}
@@ -5553,7 +5554,7 @@ hexReady(function(){
     function onPointerDown(event){
       if(!ready||welcomeActive||event.button>0||
         (characterFocus.maskVisible&&isSp())){return;}
-      if(event.target.closest('.hex-hero-clip-cards a[href]'))return;
+      if(event.target.closest('.hex-hero-card-open'))return;
       event.preventDefault();
       if(interactionLocked||characterFocus.returning){return;}
 
@@ -6364,6 +6365,77 @@ hexReady(function(){
       }
     }
 
+    function setupHeroCardModal(grid){
+      Array.from(grid.children).slice(0,6).forEach(function(card){
+        var title=card.querySelector('.hex-card-title-text')||card.querySelector('.hex-card-title');
+        var label=title?title.textContent.trim():'';
+        var button=document.createElement('button');
+        button.type='button';
+        button.className='hex-hero-card-open';
+        button.setAttribute('aria-haspopup','dialog');
+        button.setAttribute('aria-label',label?label+'を拡大表示':'カードを拡大表示');
+        card.querySelectorAll('a[href]').forEach(function(link){link.inert=true;});
+        button.addEventListener('click',function(){
+          if(ready&&!welcomeActive&&!characterFocus.maskVisible){
+            openHeroCardModal(card,button,label);
+          }
+        });
+        card.appendChild(button);
+      });
+    }
+
+    function openHeroCardModal(card,trigger,label){
+      if(!heroCardModal){
+        heroCardModal=document.createElement('dialog');
+        heroCardModal.className='hex-hero-card-modal';
+        heroCardModal.setAttribute('data-lenis-prevent','');
+        heroCardModal.innerHTML='<div class="hex-hero-card-modal-panel">'+
+          '<button class="hex-hero-card-modal-close" type="button" aria-label="閉じる" autofocus>×</button>'+
+          '<div class="hex-hero-card-modal-content"></div></div>';
+        heroCardModal.querySelector('button').addEventListener('click',function(){heroCardModal.close();});
+        heroCardModal.addEventListener('click',function(event){
+          if(event.target===heroCardModal)heroCardModal.close();
+        });
+        document.body.appendChild(heroCardModal);
+      }
+      if(heroCardModal.open)return;
+      var content=heroCardModal.querySelector('.hex-hero-card-modal-content');
+      var source=card.querySelector('.hex-card-image img.is-active')||card.querySelector('.hex-card-image img');
+      var text=card.querySelector('.hex-card-text');
+      var cardLink=card.querySelector('.hex-card-title-link[href],.hex-card-button a[href]');
+      content.replaceChildren();
+      if(source){
+        var image=document.createElement('img');
+        image.src=source.currentSrc||source.src;
+        image.alt=source.alt;
+        content.appendChild(image);
+      }
+      if(label){
+        var title=document.createElement('h2');
+        title.textContent=label;
+        content.appendChild(title);
+      }
+      if(text&&text.textContent.trim()){
+        var description=document.createElement('p');
+        description.textContent=text.textContent;
+        content.appendChild(description);
+      }
+      if(cardLink){
+        var link=document.createElement('a');
+        link.className='hex-hero-card-modal-link';
+        link.href=cardLink.href;
+        link.target=cardLink.target;
+        link.rel=cardLink.rel;
+        link.textContent='詳しく見る →';
+        content.appendChild(link);
+      }
+      heroCardModal.setAttribute('aria-label',label||'カードの拡大表示');
+      heroCardModal.addEventListener('close',function(){trigger.focus({preventScroll:true});},{once:true});
+      state.vx=0;
+      state.vy=0;
+      heroCardModal.showModal();
+    }
+
     function syncHeroFallbackLayout(){
       if(!activeHero||!sourceImage||!sourceImage.naturalWidth)return;
       var imageSize=getHeroSourceCanvasSize(sourceImage);
@@ -6942,6 +7014,7 @@ hexReady(function(){
           return false;
         }
         heroClipCards=grid;
+        setupHeroCardModal(grid);
         placeHeroClipCards();
         if(activeHero.classList.contains('is-v2-fallback'))syncHeroFallbackLayout();
         return true;
