@@ -6286,7 +6286,7 @@ hexReady(function(){
         return {
           x:(imageWidth-cloudWidth)/2,
           y:layer.classList.contains('hex-hero-cloud--top')
-            ?centerY-400-cloudHeight:centerY+200,
+            ?centerY-400-cloudHeight:centerY+100,
           width:cloudWidth,height:cloudHeight
         };
       }
