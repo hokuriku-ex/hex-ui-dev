@@ -9549,11 +9549,13 @@ html.hex-opening-finishing
 .hex-hero-cloud-frame::after{
   --hex-hero-frame-y:min(320px,50%);
   --hex-hero-frame-x:min(180px,50%);
+  --hex-hero-corner-y:min(400px,50%);
+  --hex-hero-corner-x:min(225px,50%);
   --hex-hero-frame-mask:
-    radial-gradient(ellipse 100% 100% at top left,#000c,transparent) top left/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
-    radial-gradient(ellipse 100% 100% at top right,#000c,transparent) top right/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
-    radial-gradient(ellipse 100% 100% at bottom left,#000,transparent) bottom left/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
-    radial-gradient(ellipse 100% 100% at bottom right,#000,transparent) bottom right/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at top left,#000c,transparent) top left/var(--hex-hero-corner-x) var(--hex-hero-corner-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at top right,#000c,transparent) top right/var(--hex-hero-corner-x) var(--hex-hero-corner-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at bottom left,#000,transparent) bottom left/var(--hex-hero-corner-x) var(--hex-hero-corner-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at bottom right,#000,transparent) bottom right/var(--hex-hero-corner-x) var(--hex-hero-corner-y) no-repeat,
     radial-gradient(ellipse 65% 100% at center top,#000c,transparent) top/100% var(--hex-hero-frame-y) no-repeat,
     radial-gradient(ellipse 65% 100% at center bottom,#000,transparent) bottom/100% var(--hex-hero-frame-y) no-repeat,
     radial-gradient(ellipse 100% 65% at left center,#000a,transparent) left/var(--hex-hero-frame-x) 100% no-repeat,
