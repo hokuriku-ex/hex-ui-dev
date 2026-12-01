@@ -9650,12 +9650,12 @@ html.hex-opening-finishing
   transform:translateX(-50%) rotate(var(--hex-clip-angle));
   transform-origin:50% 0;
 }
-.hex-hero-clip-cards > .hex-card:nth-child(1){--hex-clip-x:520px;--hex-clip-y:607px;--hex-clip-angle:6deg;}
-.hex-hero-clip-cards > .hex-card:nth-child(2){--hex-clip-x:800px;--hex-clip-y:594px;--hex-clip-angle:-4deg;}
+.hex-hero-clip-cards > .hex-card:nth-child(1){--hex-clip-x:520px;--hex-clip-y:605px;--hex-clip-angle:6deg;}
+.hex-hero-clip-cards > .hex-card:nth-child(2){--hex-clip-x:800px;--hex-clip-y:587px;--hex-clip-angle:-4deg;}
 .hex-hero-clip-cards > .hex-card:nth-child(3){--hex-clip-x:1080px;--hex-clip-y:480px;--hex-clip-angle:-13deg;}
 .hex-hero-clip-cards > .hex-card:nth-child(4){--hex-clip-x:1920px;--hex-clip-y:465px;--hex-clip-angle:13deg;}
-.hex-hero-clip-cards > .hex-card:nth-child(5){--hex-clip-x:2200px;--hex-clip-y:579px;--hex-clip-angle:4deg;}
-.hex-hero-clip-cards > .hex-card:nth-child(6){--hex-clip-x:2480px;--hex-clip-y:595px;--hex-clip-angle:-6deg;}
+.hex-hero-clip-cards > .hex-card:nth-child(5){--hex-clip-x:2200px;--hex-clip-y:573px;--hex-clip-angle:4deg;}
+.hex-hero-clip-cards > .hex-card:nth-child(6){--hex-clip-x:2480px;--hex-clip-y:591px;--hex-clip-angle:-6deg;}
 .hex-hero-clip-cards > .hex-card:nth-child(n+7){display:none!important;}
 .hex-hero-clip-cards .hex-card-image{
   width:100%!important;
