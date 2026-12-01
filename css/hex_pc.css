@@ -9584,7 +9584,7 @@ html.hex-opening-finishing
 .hex-webgl-stage:has(.hex-hero-clip-cards) canvas{pointer-events:none;}
 .hex-v2-handoff > .hex-hero-backdrop-stage{z-index:4;}
 .hex-v2-handoff > .hex-hero-cloud-stage{z-index:1;}
-:is(.hex-hero-cloud-stage,.hex-hero-scene) > .hex-hero-cloud--bottom{z-index:0;}
+:is(.hex-hero-cloud-stage,.hex-hero-scene) > .hex-hero-garden--bottom{z-index:0;}
 :is(.hex-hero-cloud-stage,.hex-hero-scene) > .hex-hero-cloud--top{z-index:1;}
 :is(.hex-hero-scene,.hex-hero-backdrop-stage) > .hex-hero-clip-cards{
   position:absolute!important;
