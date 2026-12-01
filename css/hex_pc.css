@@ -5154,7 +5154,8 @@ html body
   max-width:none;
   pointer-events:none;
 }
-.hex-hero.is-v2-fallback .hex-hero-scene > :is(.hex-hero-cloud,.hex-hero-clip){
+.hex-hero.is-v2-fallback .hex-hero-scene > .hex-hero-clip,
+.hex-hero.is-v2-fallback .hex-hero-cloud-frame > .hex-hero-cloud{
   display:block;
 }
 
@@ -9538,9 +9539,14 @@ html.hex-opening-finishing
 
 .hex-hero-wrap{height:var(--hex-viewport-height,100dvh)!important;min-height:var(--hex-viewport-height,100dvh)!important}
 .hex-hero-sticky{position:relative!important;top:auto!important;height:var(--hex-viewport-height,100dvh)!important;overflow:hidden!important;touch-action:auto}
-.hex-hero-wrap.is-v2-ready:not(.is-welcome-transition,.is-intro-departed)
-  :is(.hex-webgl-stage,.hex-hero.is-v2-fallback > .hex-hero-scene)::after,
-.hex-v2-handoff::after{
+.hex-hero-cloud-frame{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  /* Keep backdrop sampling inside the cloud and garden layer. */
+  filter:opacity(1);
+}
+.hex-hero-cloud-frame::after{
   --hex-hero-frame-y:min(320px,50%);
   --hex-hero-frame-x:min(180px,50%);
   --hex-hero-frame-mask:
@@ -9583,9 +9589,10 @@ html.hex-opening-finishing
 .hex-webgl-stage canvas{position:relative;display:block;width:100%!important;height:100%!important}
 .hex-webgl-stage:has(.hex-hero-clip-cards) canvas{pointer-events:none;}
 .hex-v2-handoff > .hex-hero-backdrop-stage{z-index:4;}
-.hex-v2-handoff > .hex-hero-cloud-stage{z-index:1;}
-:is(.hex-hero-cloud-stage,.hex-hero-scene) > .hex-hero-garden--bottom{z-index:0;}
-:is(.hex-hero-cloud-stage,.hex-hero-scene) > .hex-hero-cloud--top{z-index:1;}
+:is(.hex-webgl-stage,.hex-v2-handoff) > .hex-hero-cloud-frame{z-index:6;}
+.hex-hero-scene > .hex-hero-cloud-frame{z-index:calc(var(--hex-hero-model-layer-count,0) + 3);}
+:is(.hex-hero-cloud-stage,.hex-hero-cloud-frame) > .hex-hero-garden--bottom{z-index:1;}
+.hex-hero-cloud-frame > .hex-hero-cloud{position:absolute;max-width:none;}
 :is(.hex-hero-scene,.hex-hero-backdrop-stage) > .hex-hero-clip-cards{
   position:absolute!important;
   top:0;
@@ -9600,12 +9607,13 @@ html.hex-opening-finishing
   transform-origin:0 0;
   pointer-events:none;
 }
-.hex-hero-backdrop-stage > .hex-hero-clip-cards{z-index:1;}
-.hex-hero-scene > .hex-hero-clip{z-index:3;}
-.hex-hero-scene > .hex-hero-clip-cards{z-index:4;}
+.hex-hero-backdrop-stage > .hex-hero-clip{z-index:1;}
+.hex-hero-scene > .hex-hero-clip{z-index:calc(var(--hex-hero-model-layer-count,0) + 2);}
+.hex-hero-scene > .hex-hero-clip-cards{z-index:calc(var(--hex-hero-model-layer-count,0) + 1);}
 .hex-hero-clip-reveal{
   position:absolute;
   inset:0;
+  z-index:1;
   pointer-events:none;
 }
 .hex-hero-wrap:has(.hex-hero-catch):not(.is-clip-revealed)
@@ -10041,7 +10049,7 @@ body > .hex-v2-handoff{z-index:198;}
 /* 透過した建物・台座は雲の上に置く。 */
 .hex-hero>.hex-hero-scene{z-index:4;}
 .hex-webgl-stage{z-index:5;}
-.hex-v2-handoff canvas{position:relative;z-index:5;}
+.hex-v2-handoff canvas{position:relative;z-index:3;}
 /* bottom04は水平背景の手前、模型の背面。常時表示で、横追従は01と共有。 */
 .hex-hero-boundary-illustrations{
   position:absolute;inset:0;z-index:4;pointer-events:none;

@@ -3664,7 +3664,8 @@ hexReady(function(){
     var heroLayerStyleCache=new WeakMap();
     var heroLayerPopGroupCount=0;
     var HERO_BACKDROP_SELECTOR=":is(.hex-hero-cloud,.hex-hero-clip)";
-    var HERO_BACKDROP_SOURCE_SELECTOR=".hex-hero-scene > "+HERO_BACKDROP_SELECTOR;
+    var HERO_BACKDROP_SOURCE_SELECTOR=".hex-hero-scene > "+HERO_BACKDROP_SELECTOR+
+      ",.hex-hero-scene > .hex-hero-cloud-frame > .hex-hero-cloud";
     var HERO_LAYER_STATIC_SELECTOR=HERO_BACKDROP_SELECTOR+",.hex-hero-plinth-image,.hex-hero-bg img,.hex-hero-character--family,"+
       ".hex-hero-house,.hex-hero-house-layer > img";
     var HERO_LAYER_POP_SELECTORS=[
@@ -4891,7 +4892,7 @@ hexReady(function(){
       [heroBackdropStage,heroClipStage].forEach(function(layer){
         if(!layer)return;
         if(layer===heroClipStage&&catchElement&&!hero.classList.contains('is-clip-revealed'))return;
-        var backdrop=layer.cloneNode(true);
+        var backdrop=(layer===heroBackdropStage?layer.parentElement:layer).cloneNode(true);
         backdrop.inert=true;
         snapshot.appendChild(backdrop);
       });
@@ -6371,7 +6372,10 @@ hexReady(function(){
         stage.appendChild(image);
       });
       placeHeroClipCards();
-      webglStage.appendChild(heroBackdropStage);
+      var cloudFrame=document.createElement('div');
+      cloudFrame.className='hex-hero-cloud-frame';
+      cloudFrame.appendChild(heroBackdropStage);
+      webglStage.appendChild(cloudFrame);
     }
 
     function layoutHeroClipCards(cards,clip,imageWidth,imageHeight,left,top,scale){
@@ -6464,6 +6468,17 @@ hexReady(function(){
         layoutHeroClipCards(heroClipCards,clip,imageWidth,imageHeight,originX,originY,scale);
       }
       var layers=heroLayerImages.length?heroLayerImages:[sourceImage];
+      var fallbackScene=activeHero.querySelector('.hex-hero-scene');
+      if(fallbackScene){
+        fallbackScene.style.setProperty('--hex-hero-model-layer-count',String(layers.length));
+        var clouds=fallbackScene.querySelectorAll(':scope > .hex-hero-cloud');
+        if(clouds.length){
+          var cloudFrame=document.createElement('div');
+          cloudFrame.className='hex-hero-cloud-frame';
+          clouds.forEach(function(cloud){cloudFrame.appendChild(cloud);});
+          fallbackScene.appendChild(cloudFrame);
+        }
+      }
       layers.forEach(function(layer,index){
         if(!layer.naturalWidth)return;
         var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale);
@@ -6485,7 +6500,7 @@ hexReady(function(){
         layer.style.transformOrigin=(centerX-rect.x)*scale+'px '+(centerY-rect.y)*scale+'px';
         layer.style.setProperty('object-fit','fill','important');
         if(!layer.matches(HERO_BACKDROP_SELECTOR)){
-          layer.style.setProperty('z-index',String(index+5),'important');
+          layer.style.setProperty('z-index',String(index),'important');
         }
       });
     }
@@ -6508,14 +6523,11 @@ hexReady(function(){
       var images=document.createElement('div');
       images.className='hex-opening-intro-hero-images';
       root.appendChild(images);
-      var layers=Array.from(live.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR))
-        .filter(function(layer){return !layer.classList.contains('hex-hero-clip');})
-        .sort(function(a,b){
-          return Number(a.classList.contains('hex-hero-cloud--top'))-Number(b.classList.contains('hex-hero-cloud--top'));
-        }).concat([plinth,
+      var layers=[plinth,
         live.querySelector('.hex-hero-house,.hex-hero-house-layer > img'),
         live.querySelector('.hex-hero-character--family')
-      ]).filter(Boolean);
+      ].concat(live.querySelector('.hex-hero-scene .hex-hero-cloud--top'),
+        live.querySelector('.hex-hero-scene .hex-hero-garden--bottom')).filter(Boolean);
       var copies=layers.map(function(layer){
         var copy=layer.cloneNode(false);
         copy.className='hex-opening-intro-hero-image';
