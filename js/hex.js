@@ -3693,6 +3693,7 @@ hexReady(function(){
     var heroBackdropStage=null;
     var heroClipStage=null;
     var heroClipCards=null;
+    var heroClipPegs=null;
     var heroCardModal=null;
     var renderer=null;
     var scene=null;
@@ -4865,6 +4866,7 @@ hexReady(function(){
       renderer.render(scene,camera);
       snapshot=document.createElement("div");
       snapshot.className="hex-v2-handoff";
+      snapshot.style.setProperty('--hex-hero-clip-sway',getComputedStyle(hero).getPropertyValue('--hex-hero-clip-sway'));
       setHeroBackgroundGradient(snapshot,metrics.height/2+(camera.position.y-metrics.baseVisibleHeight*HERO_MODEL_LIFT)*metrics.scale,
         metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
       snapshot.style.visibility="hidden";
@@ -6372,28 +6374,42 @@ hexReady(function(){
         var stage=source.classList.contains("hex-hero-clip")?heroClipStage:heroBackdropStage;
         stage.appendChild(image);
       });
-      placeHeroClipCards();
+      placeHeroClipLayers();
       var cloudFrame=document.createElement('div');
       cloudFrame.className='hex-hero-cloud-frame';
       cloudFrame.appendChild(heroBackdropStage);
       webglStage.appendChild(cloudFrame);
     }
 
-    function layoutHeroClipCards(cards,clip,imageWidth,imageHeight,left,top,scale){
+    function layoutHeroClipLayers(clip,imageWidth,imageHeight,left,top,scale){
       var rect=getHeroLayerRect(clip,imageWidth,imageHeight,1);
-      cards.style.transform="translate3d("+(left+rect.x*scale)+"px,"+
+      var transform="translate3d("+(left+rect.x*scale)+"px,"+
         (top+rect.y*scale)+"px,0) scale("+scale+")";
+      if(heroClipCards)heroClipCards.style.transform=transform;
+      if(heroClipPegs)heroClipPegs.style.transform=transform;
     }
 
-    function placeHeroClipCards(){
-      if(!heroClipCards||!activeHero)return;
+    function placeHeroClipLayers(){
+      if(!activeHero)return;
       var clip=activeHero.querySelector('.hex-hero-scene > .hex-hero-clip');
       if(!clip)return;
       var backdropClip=heroClipStage&&heroClipStage.querySelector('.hex-hero-clip');
-      (backdropClip||clip).before(heroClipCards);
+      var rope=backdropClip||clip;
+      if(!heroClipPegs){
+        heroClipPegs=document.createElement('div');
+        heroClipPegs.className='hex-hero-clip-pegs';
+        heroClipPegs.setAttribute('aria-hidden','true');
+        for(var i=0;i<6;i++){
+          var peg=document.createElement('span');
+          peg.className='hex-hero-clip-peg';
+          heroClipPegs.appendChild(peg);
+        }
+      }
+      if(heroClipCards)rope.before(heroClipCards);
+      rope.after(heroClipPegs);
       if(backdropClip){
         var size=getHeroSourceCanvasSize(sourceImage);
-        layoutHeroClipCards(heroClipCards,clip,size.width,size.height,0,0,1);
+        layoutHeroClipLayers(clip,size.width,size.height,0,0,1);
       }
     }
 
@@ -6465,8 +6481,8 @@ hexReady(function(){
       var originY=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y;
       setHeroBackgroundGradient(activeHero,originY+imageHeight*scale/2-height*HERO_MODEL_LIFT,imageHeight*scale*baseScale);
       var clip=activeHero.querySelector('.hex-hero-scene > .hex-hero-clip');
-      if(heroClipCards&&clip){
-        layoutHeroClipCards(heroClipCards,clip,imageWidth,imageHeight,originX,originY,scale);
+      if(clip){
+        layoutHeroClipLayers(clip,imageWidth,imageHeight,originX,originY,scale);
       }
       var layers=heroLayerImages.length?heroLayerImages:[sourceImage];
       var fallbackScene=activeHero.querySelector('.hex-hero-scene');
@@ -6876,7 +6892,7 @@ hexReady(function(){
       destroyThree();
       activeHero=getActiveHero();
       if(activeHero){activeHero.classList.add("is-v2-fallback");}
-      placeHeroClipCards();
+      placeHeroClipLayers();
       if(activeHero&&!sourceImage){
         sourceImage=activeHero.querySelector('.hex-hero-plinth-image,.hex-hero-bg img');
       }
@@ -7045,7 +7061,7 @@ hexReady(function(){
         }
         heroClipCards=grid;
         setupHeroCardModal(grid);
-        placeHeroClipCards();
+        placeHeroClipLayers();
         if(activeHero.classList.contains('is-v2-fallback'))syncHeroFallbackLayout();
         return true;
       },
