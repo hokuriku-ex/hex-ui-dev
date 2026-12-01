@@ -9806,7 +9806,7 @@ html.hex-opening-finishing
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
-    color:lch(76 39.21 9.23 / .5);
+    color:#265ab0;
     text-transform:uppercase;
     text-shadow:
       .01em .04em .06em var(--hex-hero-paper-bg),
@@ -9824,7 +9824,7 @@ html.hex-opening-finishing
     top:-4.8%;
     height:50%;
     overflow:hidden;
-    color:lch(97 2.19 62.49);
+    color:#f7f1e1;
     transform:translateX(.08em) skewX(-13deg) scaleY(1.2);
     text-shadow:.02em -.01em .06em rgb(0 0 0 / .2);
   }
