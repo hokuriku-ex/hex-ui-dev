@@ -9649,7 +9649,7 @@ html.hex-opening-finishing
   position:absolute!important;
   left:var(--hex-clip-x);
   top:var(--hex-clip-y);
-  transform:translateX(-50%) translateY(-30px) rotate(var(--hex-hero-clip-sway,0deg))
+  transform:translateX(-50%) translateY(-30px) rotate(calc(var(--hex-hero-clip-sway,0deg) * var(--hex-clip-sway-direction,1)))
     translateY(30px) rotate(var(--hex-clip-angle));
   transform-origin:50% 0;
 }
@@ -9686,6 +9686,9 @@ html.hex-opening-finishing
 :is(.hex-hero-clip-cards,.hex-hero-clip-pegs) > :nth-child(5){--hex-clip-x:2200px;--hex-clip-y:573px;--hex-clip-angle:4deg;}
 :is(.hex-hero-clip-cards,.hex-hero-clip-pegs) > :nth-child(6){--hex-clip-x:2480px;--hex-clip-y:591px;--hex-clip-angle:-6deg;}
 .hex-hero-clip-cards > .hex-card:nth-child(n+7){display:none!important;}
+:is(.hex-hero-clip-cards,.hex-hero-clip-pegs) > :nth-child(n+4):nth-child(-n+6){
+  --hex-clip-sway-direction:-1;
+}
 .hex-hero-clip-cards .hex-card-image{
   width:100%!important;
   aspect-ratio:3/2;
