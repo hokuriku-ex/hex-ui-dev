@@ -9801,6 +9801,36 @@ html.hex-opening-finishing
   transform-origin:0 0;
   pointer-events:none;
 }
+@supports (clip-path:inset(0)){
+  .hex-hero-plinth-label:has(> .hex-hero-plinth-label-fold){color:transparent;}
+  .hex-hero-plinth-label-fold{
+    position:absolute;
+    inset:0;
+    filter:drop-shadow(1px 1px 0 rgba(31,39,116,.36))
+      drop-shadow(2px 3px 2px rgba(69,51,37,.27));
+  }
+  .hex-hero-plinth-label-fold::before,
+  .hex-hero-plinth-label-fold::after{
+    content:attr(data-text);
+    position:absolute;
+    inset:0;
+    transform-origin:50% 51%;
+    -webkit-text-stroke:.55px #526486;
+  }
+  .hex-hero-plinth-label-fold::before{
+    color:#fffaf0;
+    clip-path:inset(0 -.2em 48.6%);
+    transform:skewX(-17deg) scaleY(1.12);
+  }
+  .hex-hero-plinth-label-fold::after{
+    color:#a7bad5;
+    background:linear-gradient(#6d82ac 51%,#d0dceb 90%);
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    clip-path:inset(51% -.2em 0);
+    transform:skewX(19deg) scaleY(.79);
+  }
+}
 .hex-hero-scene > .hex-hero-plinth-label{z-index:var(--hex-hero-model-layer-count,0);}
 .hex-v2-handoff > .hex-hero-plinth-label{z-index:3;}
 .hex-webgl-stage.is-layer-pop-pending :is(canvas,.hex-hero-plinth-label){opacity:0;}

@@ -6413,6 +6413,11 @@ hexReady(function(){
       var label=document.createElement('span');
       label.className='hex-hero-plinth-label';
       label.textContent=text;
+      var fold=document.createElement('span');
+      fold.className='hex-hero-plinth-label-fold';
+      fold.setAttribute('aria-hidden','true');
+      fold.dataset.text=text;
+      label.appendChild(fold);
       return label;
     }
 
