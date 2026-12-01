@@ -9806,6 +9806,7 @@ html.hex-opening-finishing
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
+    --hex-hero-plinth-fold-line:53%;
     color:rgb(38 90 176 / .5);
     text-transform:uppercase;
     text-shadow:
@@ -9822,17 +9823,18 @@ html.hex-opening-finishing
   }
   .hex-hero-plinth-label::before{
     top:-4.8%;
-    height:50%;
+    height:calc((var(--hex-hero-plinth-fold-line) + 5%) / 1.1);
     overflow:hidden;
     color:#f7f1e1;
     transform:translateX(.08em) skewX(-13deg) scaleY(1.2);
     text-shadow:.02em -.01em .06em rgb(0 0 0 / .2);
   }
   .hex-hero-plinth-label::after{
+    --hex-hero-plinth-lower-clip:calc(50% + (var(--hex-hero-plinth-fold-line) - 50%) / .8);
     top:0;
     color:lch(83 2.26 62.51);
     transform:skewX(13deg) scaleY(.8);
-    clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);
+    clip-path:polygon(0 var(--hex-hero-plinth-lower-clip),100% var(--hex-hero-plinth-lower-clip),100% 100%,0 100%);
     text-shadow:.02em -.01em .06em rgb(0 0 0 / .3);
   }
 }
