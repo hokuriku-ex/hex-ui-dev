@@ -9539,16 +9539,18 @@ html.hex-opening-finishing
 .hex-hero-wrap{height:var(--hex-viewport-height,100dvh)!important;min-height:var(--hex-viewport-height,100dvh)!important}
 .hex-hero-sticky{position:relative!important;top:auto!important;height:var(--hex-viewport-height,100dvh)!important;overflow:hidden!important;touch-action:auto}
 .hex-hero-wrap.is-v2-ready:not(.is-welcome-transition,.is-intro-departed) .hex-hero-sticky::after{
+  --hex-hero-frame-y:min(320px,50%);
+  --hex-hero-frame-x:min(180px,50%);
   --hex-hero-frame-mask:
-    linear-gradient(to bottom,#000c,transparent 160px,transparent calc(100% - 160px),#000),
-    linear-gradient(to right,#000a,transparent 80px,transparent calc(100% - 80px),#000a);
+    linear-gradient(to bottom,#000c,transparent var(--hex-hero-frame-y),transparent calc(100% - var(--hex-hero-frame-y)),#000),
+    linear-gradient(to right,#000a,transparent var(--hex-hero-frame-x),transparent calc(100% - var(--hex-hero-frame-x)),#000a);
   content:"";
   position:absolute;
   inset:0;
   z-index:4;
   pointer-events:none;
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
   -webkit-mask-image:var(--hex-hero-frame-mask);
   mask-image:var(--hex-hero-frame-mask);
 }
