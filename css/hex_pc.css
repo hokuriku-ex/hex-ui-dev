@@ -9542,8 +9542,14 @@ html.hex-opening-finishing
   --hex-hero-frame-y:min(320px,50%);
   --hex-hero-frame-x:min(180px,50%);
   --hex-hero-frame-mask:
-    linear-gradient(to bottom,#000c,transparent var(--hex-hero-frame-y),transparent calc(100% - var(--hex-hero-frame-y)),#000),
-    linear-gradient(to right,#000a,transparent var(--hex-hero-frame-x),transparent calc(100% - var(--hex-hero-frame-x)),#000a);
+    radial-gradient(ellipse 100% 100% at top left,#000c,transparent) top left/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at top right,#000c,transparent) top right/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at bottom left,#000,transparent) bottom left/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 100% 100% at bottom right,#000,transparent) bottom right/var(--hex-hero-frame-x) var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 65% 100% at center top,#000c,transparent) top/100% var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 65% 100% at center bottom,#000,transparent) bottom/100% var(--hex-hero-frame-y) no-repeat,
+    radial-gradient(ellipse 100% 65% at left center,#000a,transparent) left/var(--hex-hero-frame-x) 100% no-repeat,
+    radial-gradient(ellipse 100% 65% at right center,#000a,transparent) right/var(--hex-hero-frame-x) 100% no-repeat;
   content:"";
   position:absolute;
   inset:0;
@@ -9551,8 +9557,8 @@ html.hex-opening-finishing
   pointer-events:none;
   -webkit-backdrop-filter:blur(6px);
   backdrop-filter:blur(6px);
-  -webkit-mask-image:var(--hex-hero-frame-mask);
-  mask-image:var(--hex-hero-frame-mask);
+  -webkit-mask:var(--hex-hero-frame-mask);
+  mask:var(--hex-hero-frame-mask);
 }
 .hex-hero{width:100%!important;max-width:100%!important;height:calc(var(--hex-viewport-height,100dvh) - var(--header_height,80px))!important;margin-top:var(--header_height,80px)!important}
 .hex-webgl-stage{position:absolute;inset:0;z-index:2;overflow:hidden;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;opacity:1;background:transparent}
