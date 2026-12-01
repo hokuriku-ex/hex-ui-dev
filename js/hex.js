@@ -8311,6 +8311,7 @@ hexReady(function(){
             cards.push({
               title:cardStart.dataset.title||'',
               text:cardStart.dataset.text||'',
+              detail:cardStart.dataset.detail||'詳しく見る',
               button:cardStart.dataset.button||'',
               url:window.hexBuildUrl(cardStart),
               type:cardStart.dataset.type||'internal',
@@ -8383,7 +8384,7 @@ hexReady(function(){
               titleText.innerHTML=cardData.title;
 
               titleDetail.className='hex-link-detail';
-              titleDetail.textContent='詳しく見る';
+              titleDetail.textContent=cardData.detail;
 
               titleIcon.className='hex-link-icon';
               titleI.className=window.hexIconClass(cardData.type);
