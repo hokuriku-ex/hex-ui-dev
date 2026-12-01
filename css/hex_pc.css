@@ -9800,7 +9800,7 @@ html.hex-opening-finishing
   font-weight:900;
   line-height:1;
   white-space:nowrap;
-  transform-origin:0 0;
+  transform-origin:center;
   pointer-events:none;
 }
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
