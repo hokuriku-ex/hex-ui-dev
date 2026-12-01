@@ -9682,7 +9682,7 @@ html.hex-opening-finishing
   border:1px solid #e9e4dc!important;
   border-radius:8px;
   background:#fffef9!important;
-  box-shadow:2px 4px 9px #46382526;
+  box-shadow:none;
 }
 :is(.hex-hero-clip-cards,.hex-hero-clip-pegs) > :nth-child(1){--hex-clip-x:520px;--hex-clip-y:605px;--hex-clip-angle:6deg;}
 :is(.hex-hero-clip-cards,.hex-hero-clip-pegs) > :nth-child(2){--hex-clip-x:800px;--hex-clip-y:587px;--hex-clip-angle:-4deg;}
