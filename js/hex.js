@@ -3697,6 +3697,7 @@ hexReady(function(){
     var heroClipStage=null;
     var heroClipCards=null;
     var heroClipPegs=null;
+    var heroPlinthLabel=null;
     var heroCardModal=null;
     var renderer=null;
     var scene=null;
@@ -4558,12 +4559,16 @@ hexReady(function(){
       camera.updateMatrixWorld();
       setHeroBackgroundGradient(activeHero,metrics.height/2+(camera.position.y-metrics.baseVisibleHeight*HERO_MODEL_LIFT)*metrics.scale,
         metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
-      if(heroBackdropStage||heroClipStage){
+      if(heroBackdropStage||heroClipStage||heroPlinthLabel){
         var backdropOrigin=getHeroBackdropOrigin();
         var backdropTransform="translate3d("+backdropOrigin.x+"px,"+
           backdropOrigin.y+"px,0) scale("+metrics.scale+")";
         if(heroBackdropStage)heroBackdropStage.style.transform=backdropTransform;
         if(heroClipStage)heroClipStage.style.transform=backdropTransform;
+        if(heroPlinthLabel){
+          var plinthRect=getHeroLayerRect(sourceImage,metrics.imageWidth,metrics.imageHeight,metrics.baseLayerScale);
+          layoutHeroPlinthLabel(heroPlinthLabel,plinthRect,backdropOrigin.x,backdropOrigin.y,metrics.scale);
+        }
       }
       /* 最初の雲の位置を保ち、縦だけ手前・奥ごとに追従率を変える。 */
       clouds.forEach(function(cloud){
@@ -4907,6 +4912,7 @@ hexReady(function(){
         0,0,snapshotCanvas.width,snapshotCanvas.height
       );
       snapshot.appendChild(snapshotCanvas);
+      if(heroPlinthLabel){snapshot.appendChild(heroPlinthLabel.cloneNode(true));}
       if(bottomIllustrations){
         snapshot.appendChild(bottomIllustrations.cloneNode(true));
       }
@@ -6397,6 +6403,26 @@ hexReady(function(){
       };
     }
 
+    function createHeroPlinthLabel(){
+      var source=activeHero.querySelector('.hex-hero-plinth-label-source');
+      var text=source?source.textContent.trim():'';
+      if(!source&&sourceImage.classList.contains('hex-hero-plinth-image')){
+        text='EXTERIOR&GARDEN';
+      }
+      if(!text)return null;
+      var label=document.createElement('span');
+      label.className='hex-hero-plinth-label';
+      label.textContent=text;
+      return label;
+    }
+
+    function layoutHeroPlinthLabel(label,rect,left,top,scale){
+      var x=left+(rect.x+rect.width*.84)*scale;
+      var y=top+(rect.y+rect.height*.72)*scale;
+      label.style.transform='translate3d('+x+'px,'+y+'px,0) rotate(-21.5deg) scale('+
+        rect.width*scale/1500+') translate(-50%,-50%)';
+    }
+
     function createHeroBackdropStage(modelStage){
       var sources=Array.from(activeHero.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR));
       if(!sources.length)return;
@@ -6544,6 +6570,14 @@ hexReady(function(){
       var fallbackScene=activeHero.querySelector('.hex-hero-scene');
       if(fallbackScene){
         fallbackScene.style.setProperty('--hex-hero-model-layer-count',String(layers.length));
+        if(!heroPlinthLabel){
+          heroPlinthLabel=createHeroPlinthLabel();
+          if(heroPlinthLabel)fallbackScene.appendChild(heroPlinthLabel);
+        }
+        if(heroPlinthLabel){
+          var plinthRect=getHeroLayerRect(sourceImage,imageWidth,imageHeight,baseScale,height/scale);
+          layoutHeroPlinthLabel(heroPlinthLabel,plinthRect,originX,originY,scale);
+        }
         var clouds=fallbackScene.querySelectorAll(':scope > .hex-hero-cloud');
         if(clouds.length){
           var cloudFrame=document.createElement('div');
@@ -6904,6 +6938,8 @@ hexReady(function(){
       webglStage=null;
       heroBackdropStage=null;
       heroClipStage=null;
+      if(heroPlinthLabel){heroPlinthLabel.remove();}
+      heroPlinthLabel=null;
       renderer=null;
       scene=null;
       camera=null;
@@ -7034,6 +7070,8 @@ hexReady(function(){
           createHeroBackdropStage(modelStage);
           renderer.domElement.setAttribute("aria-label","全方位に探索できるヒーロー画像");
           modelStage.appendChild(renderer.domElement);
+          heroPlinthLabel=createHeroPlinthLabel();
+          if(heroPlinthLabel)modelStage.appendChild(heroPlinthLabel);
           webglStage.appendChild(modelStage);
           activeHero.insertBefore(webglStage,activeHero.firstChild);
 
