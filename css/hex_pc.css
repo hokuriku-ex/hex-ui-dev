@@ -9640,6 +9640,11 @@ html.hex-opening-finishing
   inherits:true;
   initial-value:0deg;
 }
+@property --hex-hero-card-hover-scale{
+  syntax:"<number>";
+  inherits:false;
+  initial-value:1;
+}
 @keyframes hex-hero-clip-sway{
   0%,50%,100%{--hex-hero-clip-sway:0deg;animation-timing-function:ease-out;}
   25%{--hex-hero-clip-sway:3deg;animation-timing-function:ease-in;}
@@ -9650,7 +9655,7 @@ html.hex-opening-finishing
   left:var(--hex-clip-x);
   top:var(--hex-clip-y);
   transform:translateX(-50%) translateY(-30px) rotate(calc(var(--hex-hero-clip-sway,0deg) * var(--hex-clip-sway-direction,1)))
-    translateY(30px) rotate(var(--hex-clip-angle));
+    translateY(30px) rotate(var(--hex-clip-angle)) scale(var(--hex-hero-card-hover-scale,1));
   transform-origin:50% 0;
 }
 .hex-hero-clip-peg{

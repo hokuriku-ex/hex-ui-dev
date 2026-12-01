@@ -3645,6 +3645,9 @@ hexReady(function(){
     var activeHero=null;
     var sourceImage=null;
     var heroLayerImages=[];
+    var heroHoveredCharacter=null;
+    var heroCharacterHoverPops=new Map();
+    var HERO_HOVER_POP_DURATION=320;
     // Registration rectangles for losslessly trimmed assets (see images/top-hero/layer-crops.json).
     var HERO_LAYER_CROPS={
       'drawing.webp':{originalWidth:2048,originalHeight:1265,x:186,y:524,width:1696,height:402},
@@ -5559,7 +5562,7 @@ hexReady(function(){
         var x=bounds.x,y=bounds.y,width=bounds.width,height=bounds.height;
         if(imageX>=x&&imageX<x+width&&imageY>=y&&imageY<y+height&&
           pointerHitsCharacter(getHeroCharacterFrame(layer),(imageX-x)/width,(imageY-y)/height)){
-          return {x:x+width/2,y:y+height/2,kind:bounds.kind};
+          return {x:x+width/2,y:y+height/2,kind:bounds.kind,layer:layer};
         }
       }
       return null;
@@ -5569,6 +5572,41 @@ hexReady(function(){
     function isHeroCharacterAt(clientX,clientY){
       return !!getHeroCharacterAt(clientX,clientY);
     }
+
+    function playHeroHoverPop(element,property){
+      if(!element.animate)return;
+      element.animate([
+        {[property]:1,easing:'ease-out'},
+        {[property]:1.08,offset:.38,easing:'ease-in-out'},
+        {[property]:1}
+      ],{duration:HERO_HOVER_POP_DURATION});
+    }
+
+    hero.addEventListener('pointermove',function(event){
+      var layer=null;
+      if(!reduced&&ready&&!interactionLocked&&!welcomeActive&&!characterFocus.maskVisible&&
+        !heroLayerPop.active&&!dragging&&!event.buttons&&event.pointerType==='mouse'){
+        if(webglStage&&webglStage.contains(event.target)&&!event.target.closest('.hex-hero-card-open')){
+          var character=getHeroCharacterAt(event.clientX,event.clientY);
+          layer=character&&character.layer;
+        }else if(activeHero&&activeHero.classList.contains('is-v2-fallback')){
+          var image=event.target.closest('.hex-hero-character');
+          if(image&&image.complete&&image.naturalWidth){
+            var rect=image.getBoundingClientRect();
+            if(rect.width&&rect.height&&pointerHitsCharacter(getHeroCharacterFrame(image),
+              (event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height)){
+              layer=image;
+            }
+          }
+        }
+      }
+      if(layer===heroHoveredCharacter)return;
+      heroHoveredCharacter=layer;
+      if(!layer)return;
+      if(webglStage){heroCharacterHoverPops.set(layer,performance.now());}
+      else{playHeroHoverPop(layer,'scale');}
+    },{passive:true});
+    hero.addEventListener('pointerleave',function(){heroHoveredCharacter=null;},{passive:true});
 
     function onPointerDown(event){
       if(!ready||welcomeActive||event.button>0||
@@ -6050,7 +6088,19 @@ hexReady(function(){
             }
           }
         }
-        // Layer textures remain on the GPU; CSS clouds and hover effects
+        if(heroCharacterHoverPops.size){
+          var now=performance.now();
+          heroCharacterHoverPops.forEach(function(start,layer){
+            var entry=heroLayerMeshes.get(layer);
+            var progress=Math.min(1,(now-start)/HERO_HOVER_POP_DURATION);
+            if(!entry||progress===1)heroCharacterHoverPops.delete(layer);
+            if(!entry)return;
+            var scale=getHeroLayerPopScale(layer)*(1+.08*Math.sin(Math.PI*progress));
+            entry.pivot.scale.set(scale,scale,1);
+            heroRenderDirty=true;
+          });
+        }
+        // Layer textures remain on the GPU; CSS animations
         // keep animating without redrawing an unchanged WebGL canvas.
         if(heroRenderDirty){
           try{
@@ -6423,6 +6473,12 @@ hexReady(function(){
         button.setAttribute('aria-haspopup','dialog');
         button.setAttribute('aria-label',label?label+'を拡大表示':'カードを拡大表示');
         card.querySelectorAll('a[href]').forEach(function(link){link.inert=true;});
+        button.addEventListener('pointerenter',function(event){
+          if(!reduced&&ready&&!welcomeActive&&!characterFocus.maskVisible&&
+            !dragging&&!event.buttons&&event.pointerType==='mouse'){
+            playHeroHoverPop(card,'--hex-hero-card-hover-scale');
+          }
+        },{passive:true});
         button.addEventListener('click',function(){
           if(ready&&!welcomeActive&&!characterFocus.maskVisible){
             openHeroCardModal(card,button,label);
@@ -6814,6 +6870,8 @@ hexReady(function(){
 
     function destroyThree(){
       cancelCharacterFocus();
+      heroHoveredCharacter=null;
+      heroCharacterHoverPops.clear();
       heroCharacterBounds=[];
       heroCharacterHitRect=null;
       window.cancelAnimationFrame(heroTextureUpdateFrame);
