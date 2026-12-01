@@ -9806,11 +9806,11 @@ html.hex-opening-finishing
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
-    color:#265ab0;
+    color:rgb(38 90 176 / .5);
     text-transform:uppercase;
     text-shadow:
       .01em .04em .06em var(--hex-hero-paper-bg),
-      0 0 0 lch(28 26.21 12.27),
+      0 0 0 #243f68,
       .01em .04em .06em var(--hex-hero-paper-bg);
   }
   .hex-hero-plinth-label::before,
