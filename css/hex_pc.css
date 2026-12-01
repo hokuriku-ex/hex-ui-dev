@@ -9716,6 +9716,8 @@ html.hex-opening-finishing
 .hex-hero-clip-cards .hex-card-title-link{
   font-family:var(--hex-font-hand)!important;
   font-size:17px!important;
+  font-weight:800;
+  -webkit-text-stroke:.25px currentColor;
   line-height:1.35;
   text-align:center;
 }
