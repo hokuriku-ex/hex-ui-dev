@@ -6421,7 +6421,7 @@ hexReady(function(){
       var x=left+(rect.x+rect.width*.84)*scale;
       var y=top+(rect.y+rect.height*.72)*scale;
       label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) '+
-        'rotate(-21.5deg) scale('+rect.width*scale/1500+') '+
+        'rotate(-22deg) scale('+rect.width*scale/1500+') '+
         'perspective(560px) rotateY(18deg) skewX(10deg)';
     }
 
