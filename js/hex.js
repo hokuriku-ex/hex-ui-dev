@@ -6412,7 +6412,10 @@ hexReady(function(){
       if(!text)return null;
       var label=document.createElement('span');
       label.className='hex-hero-plinth-label';
-      label.textContent=text;
+      var cutout=document.createElement('span');
+      cutout.className='hex-hero-plinth-label-cutout';
+      cutout.textContent=text;
+      label.appendChild(cutout);
       var fold=document.createElement('span');
       fold.className='hex-hero-plinth-label-fold';
       fold.setAttribute('aria-hidden','true');
