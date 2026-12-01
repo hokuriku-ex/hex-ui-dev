@@ -9795,46 +9795,45 @@ html.hex-opening-finishing
   width:max-content;
   margin:0;
   color:#1f2774;
-  font:900 42px/1 var(--hex-font-pop-en,system-ui),sans-serif;
-  letter-spacing:.045em;
+  font-family:var(--hex-font-gothic);
+  font-size:42px;
+  font-weight:900;
+  line-height:1;
   white-space:nowrap;
   transform-origin:0 0;
   pointer-events:none;
 }
-@supports (clip-path:inset(0)){
-  .hex-hero-plinth-label-cutout{
-    display:inline-block;
-    color:#e5aaa3;
-    background:linear-gradient(#b97a73 12%,#dfa29a 48%,#f4c8c0 87%);
-    background-clip:text;
-    -webkit-text-fill-color:transparent;
-    filter:url(#hex-hero-plinth-cutout-depth);
+@supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
+  .hex-hero-plinth-label{
+    --hex-hero-paper-bg:#f7f1e1;
+    color:lch(76 39.21 9.23 / .5);
+    text-transform:uppercase;
+    text-shadow:
+      .01em .04em .06em var(--hex-hero-paper-bg),
+      0 0 0 lch(28 26.21 12.27),
+      .01em .04em .06em var(--hex-hero-paper-bg);
   }
-  .hex-hero-plinth-label-fold{
+  .hex-hero-plinth-label::before,
+  .hex-hero-plinth-label::after{
+    content:attr(data-heading);
+    content:attr(data-heading) / "";
     position:absolute;
-    inset:0;
-    transform:translate(.125em,-.115em) skewX(7deg);
-    filter:drop-shadow(.015em .025em .035em rgba(71,54,41,.24));
+    left:0;
   }
-  .hex-hero-plinth-label-fold::before,
-  .hex-hero-plinth-label-fold::after{
-    content:attr(data-text);
-    position:absolute;
-    inset:0;
-    transform-origin:50% 50%;
+  .hex-hero-plinth-label::before{
+    top:-4.8%;
+    height:50%;
+    overflow:hidden;
+    color:lch(97 2.19 62.49);
+    transform:translateX(.08em) skewX(-13deg) scaleY(1.2);
+    text-shadow:.02em -.01em .06em rgb(0 0 0 / .2);
   }
-  .hex-hero-plinth-label-fold::before{
-    color:#fffdf7;
-    clip-path:inset(0 -.2em 49.5%);
-    transform:skewX(-13deg) scaleY(1.2);
-  }
-  .hex-hero-plinth-label-fold::after{
-    color:#e4ddce;
-    background:linear-gradient(#d7cdbc 50%,#e9e2d6 85%);
-    background-clip:text;
-    -webkit-text-fill-color:transparent;
-    clip-path:inset(50% -.2em 0);
+  .hex-hero-plinth-label::after{
+    top:0;
+    color:lch(83 2.26 62.51);
     transform:skewX(13deg) scaleY(.8);
+    clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);
+    text-shadow:.02em -.01em .06em rgb(0 0 0 / .3);
   }
 }
 .hex-hero-scene > .hex-hero-plinth-label{z-index:var(--hex-hero-model-layer-count,0);}
