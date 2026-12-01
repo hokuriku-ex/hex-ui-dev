@@ -6348,7 +6348,7 @@ hexReady(function(){
       if(!sources.length)return;
       var size=getHeroSourceCanvasSize(sourceImage);
       heroBackdropStage=document.createElement("div");
-      heroBackdropStage.className="hex-hero-backdrop-stage";
+      heroBackdropStage.className="hex-hero-backdrop-stage hex-hero-cloud-stage";
       if(sources.some(function(source){return source.classList.contains("hex-hero-clip");})){
         var clipReveal=document.createElement("div");
         clipReveal.className="hex-hero-clip-reveal";
@@ -6484,7 +6484,9 @@ hexReady(function(){
         layer.style.setProperty('transform','none','important');
         layer.style.transformOrigin=(centerX-rect.x)*scale+'px '+(centerY-rect.y)*scale+'px';
         layer.style.setProperty('object-fit','fill','important');
-        layer.style.setProperty('z-index',String(index),'important');
+        if(!layer.matches(HERO_BACKDROP_SELECTOR)){
+          layer.style.setProperty('z-index',String(index+5),'important');
+        }
       });
     }
 
@@ -6507,7 +6509,10 @@ hexReady(function(){
       images.className='hex-opening-intro-hero-images';
       root.appendChild(images);
       var layers=Array.from(live.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR))
-        .filter(function(layer){return !layer.classList.contains('hex-hero-clip');}).concat([plinth,
+        .filter(function(layer){return !layer.classList.contains('hex-hero-clip');})
+        .sort(function(a,b){
+          return Number(a.classList.contains('hex-hero-cloud--top'))-Number(b.classList.contains('hex-hero-cloud--top'));
+        }).concat([plinth,
         live.querySelector('.hex-hero-house,.hex-hero-house-layer > img'),
         live.querySelector('.hex-hero-character--family')
       ]).filter(Boolean);

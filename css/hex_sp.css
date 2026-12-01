@@ -2688,6 +2688,9 @@ html.lenis.lenis-smooth [data-lenis-prevent]{
   }
   .hex-hero-wrap.is-welcome-transition .hex-hero-welcome-button{opacity:0!important;visibility:hidden!important;transform:translate3d(-50%,14px,0)!important;transition:none!important;pointer-events:none!important}
   .hex-webgl-stage{cursor:grab}
+  :is(.hex-webgl-stage,.hex-hero-scene,.hex-v2-handoff){
+    --hex-hero-frame-top:calc(0px - var(--header_height_smartphone,80px));
+  }
   .hex-v2-handoff{
     top:var(--header_height_smartphone,80px)!important;
     height:calc(var(--hex-viewport-height,100dvh) - var(--header_height_smartphone,80px));
