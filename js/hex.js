@@ -3516,7 +3516,7 @@ hexReady(function(){
   /* Intro zoom temporarily disabled; manual zoom remains 100-200%. */
   var HERO_ZOOM_INTRO_START=1;
   var HERO_ZOOM_AUTO=1;
-  var HERO_MODEL_SCALE=.85;
+  var HERO_MODEL_SCALE=.9;
   var HERO_INITIAL_OFFSET_Y=.1;
   var HERO_ZOOM_MAX=2;
   var HERO_BACKGROUND_FADE_RATIO=400/1854;
