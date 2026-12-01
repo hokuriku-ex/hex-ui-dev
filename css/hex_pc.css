@@ -9806,7 +9806,7 @@ html.hex-opening-finishing
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
-    --hex-hero-plinth-fold-line:53%;
+    --hex-hero-plinth-fold-line:55%;
     color:rgb(38 90 176 / .5);
     text-transform:uppercase;
     text-shadow:
