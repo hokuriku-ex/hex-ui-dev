@@ -3517,6 +3517,7 @@ hexReady(function(){
   var HERO_ZOOM_INTRO_START=1;
   var HERO_ZOOM_AUTO=1;
   var HERO_MODEL_SCALE=.9;
+  var HERO_MODEL_LIFT=.01;
   var HERO_INITIAL_OFFSET_Y=.1;
   var HERO_ZOOM_MAX=2;
   var HERO_BACKGROUND_FADE_RATIO=400/1854;
@@ -4551,7 +4552,7 @@ hexReady(function(){
       camera.position.x=state.x;
       camera.position.y=state.y+metrics.baseVisibleHeight*HERO_INITIAL_OFFSET_Y;
       camera.updateMatrixWorld();
-      setHeroBackgroundGradient(activeHero,metrics.height/2+camera.position.y*metrics.scale,
+      setHeroBackgroundGradient(activeHero,metrics.height/2+(camera.position.y-metrics.baseVisibleHeight*HERO_MODEL_LIFT)*metrics.scale,
         metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
       if(heroBackdropStage||heroClipStage){
         var backdropOrigin=getHeroBackdropOrigin();
@@ -4864,7 +4865,7 @@ hexReady(function(){
       renderer.render(scene,camera);
       snapshot=document.createElement("div");
       snapshot.className="hex-v2-handoff";
-      setHeroBackgroundGradient(snapshot,metrics.height/2+camera.position.y*metrics.scale,
+      setHeroBackgroundGradient(snapshot,metrics.height/2+(camera.position.y-metrics.baseVisibleHeight*HERO_MODEL_LIFT)*metrics.scale,
         metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
       snapshot.style.visibility="hidden";
       snapshot.setAttribute("aria-hidden","true");
@@ -6304,7 +6305,7 @@ hexReady(function(){
       return values;
     }
 
-    function getHeroLayerRect(layer,imageWidth,imageHeight,baseScale){
+    function getHeroLayerRect(layer,imageWidth,imageHeight,baseScale,visibleHeight=metrics.baseVisibleHeight){
       if(layer.matches(HERO_BACKDROP_SELECTOR)){
         var cloudWidth=3000,cloudHeight=1000;
         var centerY=imageHeight/2;
@@ -6331,7 +6332,7 @@ hexReady(function(){
       }
       return {
         x:imageWidth/2+(x-imageWidth/2)*HERO_MODEL_SCALE,
-        y:imageHeight/2+(y-imageHeight/2)*HERO_MODEL_SCALE,
+        y:imageHeight/2+(y-imageHeight/2)*HERO_MODEL_SCALE-visibleHeight*HERO_MODEL_LIFT,
         width:width*HERO_MODEL_SCALE,
         height:height*HERO_MODEL_SCALE
       };
@@ -6462,7 +6463,7 @@ hexReady(function(){
       var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1);
       var originX=(width-imageWidth*scale)/2;
       var originY=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y;
-      setHeroBackgroundGradient(activeHero,originY+imageHeight*scale/2,imageHeight*scale*baseScale);
+      setHeroBackgroundGradient(activeHero,originY+imageHeight*scale/2-height*HERO_MODEL_LIFT,imageHeight*scale*baseScale);
       var clip=activeHero.querySelector('.hex-hero-scene > .hex-hero-clip');
       if(heroClipCards&&clip){
         layoutHeroClipCards(heroClipCards,clip,imageWidth,imageHeight,originX,originY,scale);
@@ -6481,7 +6482,7 @@ hexReady(function(){
       }
       layers.forEach(function(layer,index){
         if(!layer.naturalWidth)return;
-        var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale);
+        var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale,height/scale);
         if(![rect.x,rect.y,rect.width,rect.height].every(Number.isFinite))return;
         var centerX=rect.x+rect.width/2,centerY=rect.y+rect.height/2;
         var crop=getHeroLayerCrop(layer);
@@ -6546,11 +6547,11 @@ hexReady(function(){
         var scale=Math.max(width/imageWidth,height/imageHeight)*(isSp()?1.16:1.1)*HERO_ZOOM_AUTO;
         var left=(width-imageWidth*scale)/2;
         var top=(height-imageHeight*scale)/2+height*HERO_INITIAL_OFFSET_Y*HERO_ZOOM_AUTO;
-        setHeroBackgroundGradient(root,top+imageHeight*scale/2,imageHeight*scale*baseScale);
+        setHeroBackgroundGradient(root,top+imageHeight*scale/2-height*HERO_MODEL_LIFT,imageHeight*scale*baseScale);
         root.style.setProperty('--hex-hero-decoration-height',height+'px');
         layers.forEach(function(layer,index){
           if(!layer.naturalWidth)return;
-          var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale);
+          var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale,height/scale);
           var crop=getHeroLayerCrop(layer);
           if(crop){
             rect.x+=rect.width*crop.x/crop.originalWidth;
