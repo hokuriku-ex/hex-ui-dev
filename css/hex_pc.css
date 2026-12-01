@@ -9803,10 +9803,12 @@ html.hex-opening-finishing
 }
 @supports (clip-path:inset(0)){
   .hex-hero-plinth-label-cutout{
+    display:inline-block;
     color:#e5aaa3;
-    background:linear-gradient(#bd817a 12%,#e8aca5 48%,#f2c6be 87%);
+    background:linear-gradient(#b97a73 12%,#dfa29a 48%,#f4c8c0 87%);
     background-clip:text;
     -webkit-text-fill-color:transparent;
+    filter:url(#hex-hero-plinth-cutout-depth);
   }
   .hex-hero-plinth-label-fold{
     position:absolute;

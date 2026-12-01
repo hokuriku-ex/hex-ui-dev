@@ -6410,6 +6410,30 @@ hexReady(function(){
         text='EXTERIOR&GARDEN';
       }
       if(!text)return null;
+      if(!document.getElementById('hex-hero-plinth-cutout-depth')){
+        document.body.insertAdjacentHTML('beforeend',`
+          <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+            <defs>
+              <filter id="hex-hero-plinth-cutout-depth" color-interpolation-filters="sRGB">
+                <feOffset in="SourceAlpha" dx="0.85" dy="1.15" />
+                <feGaussianBlur stdDeviation="0.38" result="upperOffset" />
+                <feComposite in="SourceAlpha" in2="upperOffset" operator="out" result="upperEdge" />
+                <feFlood flood-color="#713c37" flood-opacity=".65" />
+                <feComposite in2="upperEdge" operator="in" result="wallShadow" />
+                <feOffset in="SourceAlpha" dx="-.35" dy="-.55" />
+                <feGaussianBlur stdDeviation=".22" result="lowerOffset" />
+                <feComposite in="SourceAlpha" in2="lowerOffset" operator="out" result="lowerEdge" />
+                <feFlood flood-color="#fff3e8" flood-opacity=".7" />
+                <feComposite in2="lowerEdge" operator="in" result="rimLight" />
+                <feMerge>
+                  <feMergeNode in="SourceGraphic" />
+                  <feMergeNode in="wallShadow" />
+                  <feMergeNode in="rimLight" />
+                </feMerge>
+              </filter>
+            </defs>
+          </svg>`);
+      }
       var label=document.createElement('span');
       label.className='hex-hero-plinth-label';
       var cutout=document.createElement('span');
