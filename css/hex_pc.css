@@ -9792,7 +9792,7 @@ html.hex-opening-finishing
   --hex-hero-plinth-yaw:18deg;
   --hex-hero-plinth-skew:10deg;
   --hex-hero-plinth-size:56px;
-  --hex-hero-plinth-line-indent:40px;
+  --hex-hero-plinth-line-indent:60px;
   position:absolute;
   top:0;
   left:0;
@@ -9813,7 +9813,7 @@ html.hex-opening-finishing
   --hex-hero-plinth-yaw:-18deg;
   --hex-hero-plinth-skew:-10deg;
   --hex-hero-plinth-size:56px;
-  --hex-hero-plinth-line-indent:14px;
+  --hex-hero-plinth-line-indent:10px;
 }
 .hex-hero-plinth-label-lines{
   display:flex;
