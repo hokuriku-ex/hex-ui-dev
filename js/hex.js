@@ -3697,7 +3697,7 @@ hexReady(function(){
     var heroClipStage=null;
     var heroClipCards=null;
     var heroClipPegs=null;
-    var heroPlinthLabel=null;
+    var heroPlinthLabels=null;
     var heroCardModal=null;
     var renderer=null;
     var scene=null;
@@ -4559,15 +4559,15 @@ hexReady(function(){
       camera.updateMatrixWorld();
       setHeroBackgroundGradient(activeHero,metrics.height/2+(camera.position.y-metrics.baseVisibleHeight*HERO_MODEL_LIFT)*metrics.scale,
         metrics.imageHeight*metrics.scale*metrics.baseLayerScale);
-      if(heroBackdropStage||heroClipStage||heroPlinthLabel){
+      if(heroBackdropStage||heroClipStage||heroPlinthLabels?.length){
         var backdropOrigin=getHeroBackdropOrigin();
         var backdropTransform="translate3d("+backdropOrigin.x+"px,"+
           backdropOrigin.y+"px,0) scale("+metrics.scale+")";
         if(heroBackdropStage)heroBackdropStage.style.transform=backdropTransform;
         if(heroClipStage)heroClipStage.style.transform=backdropTransform;
-        if(heroPlinthLabel){
+        if(heroPlinthLabels?.length){
           var plinthRect=getHeroLayerRect(sourceImage,metrics.imageWidth,metrics.imageHeight,metrics.baseLayerScale);
-          layoutHeroPlinthLabel(heroPlinthLabel,plinthRect,backdropOrigin.x,backdropOrigin.y,metrics.scale,state.zoom);
+          layoutHeroPlinthLabels(plinthRect,backdropOrigin.x,backdropOrigin.y,metrics.scale,state.zoom);
         }
       }
       /* 最初の雲の位置を保ち、縦だけ手前・奥ごとに追従率を変える。 */
@@ -4912,7 +4912,7 @@ hexReady(function(){
         0,0,snapshotCanvas.width,snapshotCanvas.height
       );
       snapshot.appendChild(snapshotCanvas);
-      if(heroPlinthLabel){snapshot.appendChild(heroPlinthLabel.cloneNode(true));}
+      heroPlinthLabels?.forEach(function(label){snapshot.appendChild(label.cloneNode(true));});
       if(bottomIllustrations){
         snapshot.appendChild(bottomIllustrations.cloneNode(true));
       }
@@ -6426,12 +6426,24 @@ hexReady(function(){
       label.appendChild(group);
     }
 
-    function createHeroPlinthLabel(){
-      var source=activeHero.querySelector('.hex-hero-plinth-label-source');
+    function createHeroPlinthLabel(source,side){
+      if(!source&&(side==='left'||!sourceImage.classList.contains('hex-hero-plinth-image')))return null;
       var lines=source?getHeroPlinthLabelLines(source,false):['Exterior','And Garden'];
-      if(!lines.length||(!source&&!sourceImage.classList.contains('hex-hero-plinth-image')))return null;
+      if(!lines.length)return null;
       var label=document.createElement('span');
       label.className='hex-hero-plinth-label';
+      label.dataset.side=side;
+      var x=Number(source?.dataset.x);
+      var y=Number(source?.dataset.y);
+      label.dataset.x=Number.isFinite(x)?x:(side==='left'?-100:100);
+      label.dataset.y=Number.isFinite(y)?y:-60;
+      if(source){
+        ['angle','size','cutout','upper','lower','shadow'].forEach(function(property){
+          var name='--hex-hero-plinth-'+property;
+          var value=source.style.getPropertyValue(name);
+          if(value)label.style.setProperty(name,value);
+        });
+      }
       var mobileLines=source&&source.querySelector('br[hex-pc],br[hex-sp]')
         ?getHeroPlinthLabelLines(source,true):null;
       if(mobileLines&&lines.join('\n')!==mobileLines.join('\n')){
@@ -6443,14 +6455,30 @@ hexReady(function(){
       return label;
     }
 
-    function layoutHeroPlinthLabel(label,rect,left,top,scale,zoom=HERO_ZOOM_AUTO){
+    function mountHeroPlinthLabels(container){
+      var sources=Array.from(activeHero.querySelectorAll('.hex-hero-plinth-label-source'));
+      var labels=['left','right'].map(function(side){
+        var source=sources.find(function(element){return element.dataset.side===side;});
+        if(!source&&side==='right'){
+          source=sources.find(function(element){return !element.dataset.side;});
+        }
+        return createHeroPlinthLabel(source,side);
+      }).filter(Boolean);
+      labels.forEach(function(label){container.appendChild(label);});
+      return labels;
+    }
+
+    function layoutHeroPlinthLabels(rect,left,top,scale,zoom=HERO_ZOOM_AUTO){
       // Scale the offsets from the initial view so the label stays anchored to the model.
       var offsetScale=zoom/HERO_ZOOM_AUTO;
-      var x=left+(rect.x+rect.width*.84)*scale+100*offsetScale;
-      var y=top+(rect.y+rect.height*.72)*scale-60*offsetScale;
-      label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) '+
-        'rotate(-26deg) scale('+rect.width*scale/1500+') '+
-        'perspective(450px) rotateY(18deg) skewX(10deg)';
+      heroPlinthLabels.forEach(function(label){
+        var anchor=label.dataset.side==='left'?.16:.84;
+        var x=left+(rect.x+rect.width*anchor)*scale+Number(label.dataset.x)*offsetScale;
+        var y=top+(rect.y+rect.height*.72)*scale+Number(label.dataset.y)*offsetScale;
+        label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) '+
+          'rotate(var(--hex-hero-plinth-angle)) scale('+rect.width*scale/1500+') '+
+          'perspective(450px) rotateY(var(--hex-hero-plinth-yaw)) skewX(var(--hex-hero-plinth-skew))';
+      });
     }
 
     function createHeroBackdropStage(modelStage){
@@ -6600,13 +6628,10 @@ hexReady(function(){
       var fallbackScene=activeHero.querySelector('.hex-hero-scene');
       if(fallbackScene){
         fallbackScene.style.setProperty('--hex-hero-model-layer-count',String(layers.length));
-        if(!heroPlinthLabel){
-          heroPlinthLabel=createHeroPlinthLabel();
-          if(heroPlinthLabel)fallbackScene.appendChild(heroPlinthLabel);
-        }
-        if(heroPlinthLabel){
+        if(!heroPlinthLabels)heroPlinthLabels=mountHeroPlinthLabels(fallbackScene);
+        if(heroPlinthLabels.length){
           var plinthRect=getHeroLayerRect(sourceImage,imageWidth,imageHeight,baseScale,height/scale);
-          layoutHeroPlinthLabel(heroPlinthLabel,plinthRect,originX,originY,scale);
+          layoutHeroPlinthLabels(plinthRect,originX,originY,scale);
         }
         var clouds=fallbackScene.querySelectorAll(':scope > .hex-hero-cloud');
         if(clouds.length){
@@ -6968,8 +6993,8 @@ hexReady(function(){
       webglStage=null;
       heroBackdropStage=null;
       heroClipStage=null;
-      if(heroPlinthLabel){heroPlinthLabel.remove();}
-      heroPlinthLabel=null;
+      heroPlinthLabels?.forEach(function(label){label.remove();});
+      heroPlinthLabels=null;
       renderer=null;
       scene=null;
       camera=null;
@@ -7100,8 +7125,7 @@ hexReady(function(){
           createHeroBackdropStage(modelStage);
           renderer.domElement.setAttribute("aria-label","全方位に探索できるヒーロー画像");
           modelStage.appendChild(renderer.domElement);
-          heroPlinthLabel=createHeroPlinthLabel();
-          if(heroPlinthLabel)modelStage.appendChild(heroPlinthLabel);
+          heroPlinthLabels=mountHeroPlinthLabels(modelStage);
           webglStage.appendChild(modelStage);
           activeHero.insertBefore(webglStage,activeHero.firstChild);
 
