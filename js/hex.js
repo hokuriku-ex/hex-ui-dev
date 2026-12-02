@@ -6000,6 +6000,10 @@ hexReady(function(){
       if(!keepMask){
         var wasFocused=characterFocus.maskVisible;
         characterFocus.maskVisible=false;
+        if(heroTreeSwayPausedAt!==null){
+          if(heroTreeSwayStart!==null)heroTreeSwayStart+=performance.now()-heroTreeSwayPausedAt;
+          heroTreeSwayPausedAt=null;
+        }
         clearCharacterCopy();
         document.documentElement.classList.remove("hex-character-focus-active");
         if(characterFocusMask){characterFocusMask.style.display="none";}
@@ -6021,6 +6025,7 @@ hexReady(function(){
         metrics.baseVisibleHeight*HERO_INITIAL_OFFSET_Y;
       characterFocus.active=true;
       characterFocus.maskVisible=true;
+      heroTreeSwayPausedAt=characterFocus.started;
       window.clearTimeout(heroCharacterFrameTimer);
       heroCharacterFrameTimer=0;
       document.documentElement.classList.add("hex-character-focus-active");
@@ -6115,6 +6120,7 @@ hexReady(function(){
     var heroRenderVisible=true;
     var heroRenderDirty=true;
     var heroTreeSwayStart=null;
+    var heroTreeSwayPausedAt=null;
     if(window.IntersectionObserver){
       var heroRenderObserver=new IntersectionObserver(function(changes){
         heroRenderVisible=changes[changes.length-1].isIntersecting;
@@ -6865,6 +6871,7 @@ hexReady(function(){
 
     function updateHeroTreeSway(now){
       var visible=catchElement?hero.classList.contains('is-clip-revealed'):!heroLayerPop.active;
+      if(visible&&heroTreeSwayPausedAt!==null)return;
       if(!visible&&heroTreeSwayStart===null)return;
       if(visible&&heroTreeSwayStart===null)heroTreeSwayStart=now;
       var elapsed=visible?now-heroTreeSwayStart:0;

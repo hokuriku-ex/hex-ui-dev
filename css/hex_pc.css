@@ -9646,6 +9646,13 @@ html.hex-opening-finishing
   4.125%{rotate:var(--hex-tree-sway-angle);transform-origin:var(--hex-tree-sway-origin);}
   11.625%{rotate:calc(-.28 * var(--hex-tree-sway-angle));transform-origin:var(--hex-tree-sway-origin);}
 }
+html.hex-character-focus-active .hex-hero-wrap.is-clip-revealed,
+html.hex-character-focus-active .hex-hero-wrap.is-clip-revealed
+  :is(.hex-hero-clip-reveal,.hex-hero.is-v2-fallback .hex-hero-scene > :is(.hex-hero-clip,.hex-hero-clip-cards,.hex-hero-clip-pegs)),
+html.hex-character-focus-active .hex-hero-wrap .hex-hero.is-v2-fallback .hex-hero-scene >
+  :is(.hex-hero-sprite--tree01,.hex-hero-sprite--tree02,.hex-hero-sprite--tree03){
+  animation-play-state:paused;
+}
 @property --hex-hero-clip-sway{
   syntax:"<angle>";
   inherits:true;
