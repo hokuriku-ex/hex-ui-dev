@@ -9875,6 +9875,29 @@ html.hex-opening-finishing
 .hex-hero-scene > .hex-hero-plinth-label{z-index:var(--hex-hero-model-layer-count,0);}
 .hex-v2-handoff > .hex-hero-plinth-label{z-index:3;}
 .hex-webgl-stage.is-layer-pop-pending :is(canvas,.hex-hero-plinth-label){opacity:0;}
+.hex-hero-wrap:has(.hex-hero-catch):not(.is-clip-revealed) .hex-hero-plinth-label{
+  visibility:hidden;
+}
+@media(prefers-reduced-motion:no-preference){
+  .hex-hero-wrap.is-clip-revealed .hex-hero-plinth-label-line{
+    animation:hex-hero-plinth-unfold .46s cubic-bezier(.22,1,.36,1) both;
+  }
+}
+@keyframes hex-hero-plinth-unfold{
+  from{
+    opacity:0;
+    transform-origin:50% var(--hex-hero-plinth-fold-line,55%);
+    rotate:x -75deg;
+    scale:1 .25;
+  }
+  35%{opacity:1;}
+  to{
+    opacity:1;
+    transform-origin:center;
+    rotate:x 0deg;
+    scale:1;
+  }
+}
 /* Reserve bottom01-03 for the last reveal when enabled in the CMS. */
 .hex-hero-bottom-illustrations:not(.hex-hero-bottom-illustrations--last.is-layer-pop-complete),
 .hex-hero-bottom-illustrations[hidden],

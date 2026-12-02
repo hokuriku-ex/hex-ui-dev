@@ -4912,7 +4912,9 @@ hexReady(function(){
         0,0,snapshotCanvas.width,snapshotCanvas.height
       );
       snapshot.appendChild(snapshotCanvas);
-      heroPlinthLabels?.forEach(function(label){snapshot.appendChild(label.cloneNode(true));});
+      if(!catchElement||hero.classList.contains('is-clip-revealed')){
+        heroPlinthLabels?.forEach(function(label){snapshot.appendChild(label.cloneNode(true));});
+      }
       if(bottomIllustrations){
         snapshot.appendChild(bottomIllustrations.cloneNode(true));
       }
