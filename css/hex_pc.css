@@ -9807,6 +9807,8 @@ html.hex-opening-finishing
   pointer-events:none;
 }
 .hex-hero-plinth-label-line{position:relative;}
+.hex-hero-plinth-label-line:nth-child(2){margin-inline-start:.4em;}
+.hex-hero-plinth-label-line:nth-child(3){margin-inline-start:.8em;}
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
