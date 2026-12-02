@@ -6411,7 +6411,7 @@ hexReady(function(){
         copy.querySelectorAll('br').forEach(function(br){br.replaceWith('\n');});
         lines=copy.textContent.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
       }else if(sourceImage.classList.contains('hex-hero-plinth-image')){
-        lines=['EXTERIOR','&GARDEN'];
+        lines=['EXTERIOR','AND','GARDEN'];
       }
       if(!lines.length)return null;
       var label=document.createElement('span');
