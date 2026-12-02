@@ -9799,7 +9799,7 @@ html.hex-opening-finishing
   margin:0;
   color:#1f2774;
   font-family:var(--hex-font-gothic);
-  font-size:46px;
+  font-size:70px;
   font-weight:900;
   line-height:1;
   white-space:nowrap;
@@ -9807,8 +9807,8 @@ html.hex-opening-finishing
   pointer-events:none;
 }
 .hex-hero-plinth-label-line{position:relative;}
-.hex-hero-plinth-label-line:nth-child(2){margin-inline-start:.4em;}
-.hex-hero-plinth-label-line:nth-child(3){margin-inline-start:.8em;}
+.hex-hero-plinth-label-line:nth-child(2){margin-inline-start:27.6px;}
+.hex-hero-plinth-label-line:nth-child(3){margin-inline-start:55.2px;}
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
