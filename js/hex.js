@@ -6427,7 +6427,7 @@ hexReady(function(){
     }
 
     function layoutHeroPlinthLabel(label,rect,left,top,scale){
-      var x=left+(rect.x+rect.width*.84)*scale;
+      var x=left+(rect.x+rect.width*.84)*scale+200;
       var y=top+(rect.y+rect.height*.72)*scale;
       label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) '+
         'rotate(-25deg) scale('+rect.width*scale/1500+') '+
