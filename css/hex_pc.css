@@ -9825,8 +9825,8 @@ html.hex-opening-finishing
   .hex-hero-plinth-label-lines[data-device="sp"]{display:flex;}
 }
 .hex-hero-plinth-label-line{position:relative;}
-.hex-hero-plinth-label[data-side="left"] .hex-hero-plinth-label-line{transform:skewX(-30deg);}
-.hex-hero-plinth-label[data-side="right"] .hex-hero-plinth-label-line{transform:skewX(30deg);}
+.hex-hero-plinth-label[data-side="left"] .hex-hero-plinth-label-line{transform:skewX(-40deg);}
+.hex-hero-plinth-label[data-side="right"] .hex-hero-plinth-label-line{transform:skewX(45deg);}
 .hex-hero-plinth-label-line:nth-child(2){margin-inline-start:27.6px;}
 .hex-hero-plinth-label-line:nth-child(3){margin-inline-start:55.2px;}
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
