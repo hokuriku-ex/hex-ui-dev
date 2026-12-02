@@ -2195,9 +2195,11 @@ function hexInitAnchorNav(){
     var visibleWidth=anchorList.clientWidth;
     var totalWidth=anchorList.scrollWidth;
     var maxScroll=totalWidth-visibleWidth;
+    var heroAnchor=homePanel&&nav.parentElement===homePanel&&
+      homePanel.classList.contains('is-hero-anchor')&&!nav.classList.contains('is-fixed');
 
-    /* 1001px以上、または横スクロール不要 */
-    if(window.innerWidth>1000||maxScroll<=1){
+    /* ヒーロー内では画面幅にかかわらず、実際のはみ出し量で判定する。 */
+    if((!heroAnchor&&window.innerWidth>1000)||maxScroll<=1){
       anchorScrollbar.classList.remove('is-visible');
       nav.classList.remove('has-anchor-scrollbar');
       var resetGsap=getAnchorGsap();
@@ -5418,6 +5420,8 @@ hexReady(function(){
       }
       if(hexIsDesktopHeroHeaderTarget(event.target)||
         (event.target&&event.target.closest(".hex-character-copy-stage,.hex-hero-guide,.hex-hero-card-modal"))){return;}
+      if((event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))&&event.target instanceof Element&&
+        event.target.closest('.hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav.has-anchor-scrollbar:not(.is-fixed) .hex-anchor-nav-list'))return;
       if(handledWheelEvents&&handledWheelEvents.has(event)){return;}
       if(handledWheelEvents){handledWheelEvents.add(event);}
       if(Math.abs(event.deltaX)+Math.abs(event.deltaY)<2){return;}
