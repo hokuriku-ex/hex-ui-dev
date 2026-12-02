@@ -9788,7 +9788,7 @@ html.hex-opening-finishing
 }
 .hex-hero .hex-hero-plinth-label-source{display:none!important;}
 .hex-hero-plinth-label{
-  --hex-hero-plinth-angle:30deg;
+  --hex-hero-plinth-angle:-26deg;
   --hex-hero-plinth-yaw:18deg;
   --hex-hero-plinth-skew:10deg;
   --hex-hero-plinth-size:56px;
@@ -9808,7 +9808,7 @@ html.hex-opening-finishing
   pointer-events:none;
 }
 .hex-hero-plinth-label[data-side="left"]{
-  --hex-hero-plinth-angle:-30deg;
+  --hex-hero-plinth-angle:22deg;
   --hex-hero-plinth-yaw:-18deg;
   --hex-hero-plinth-skew:-10deg;
   --hex-hero-plinth-size:56px;
@@ -9825,8 +9825,8 @@ html.hex-opening-finishing
   .hex-hero-plinth-label-lines[data-device="sp"]{display:flex;}
 }
 .hex-hero-plinth-label-line{position:relative;}
-.hex-hero-plinth-label[data-side="left"] .hex-hero-plinth-label-line{transform:skewX(-22deg);}
-.hex-hero-plinth-label[data-side="right"] .hex-hero-plinth-label-line{transform:skewX(26deg);}
+.hex-hero-plinth-label[data-side="left"] .hex-hero-plinth-label-line{transform:skewX(-30deg);}
+.hex-hero-plinth-label[data-side="right"] .hex-hero-plinth-label-line{transform:skewX(30deg);}
 .hex-hero-plinth-label-line:nth-child(2){margin-inline-start:27.6px;}
 .hex-hero-plinth-label-line:nth-child(3){margin-inline-start:55.2px;}
 @supports (color:lch(90 2 62)) and (clip-path:polygon(0 0,100% 0,100% 100%)){
