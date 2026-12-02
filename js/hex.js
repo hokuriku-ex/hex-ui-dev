@@ -6435,8 +6435,8 @@ hexReady(function(){
       label.dataset.side=side;
       var x=Number(source?.dataset.x);
       var y=Number(source?.dataset.y);
-      label.dataset.x=Number.isFinite(x)?x:(side==='left'?-100:100);
-      label.dataset.y=Number.isFinite(y)?y:-60;
+      label.dataset.x=Number.isFinite(x)?x:(side==='left'?-90:100);
+      label.dataset.y=Number.isFinite(y)?y:(side==='left'?-50:-60);
       if(source){
         ['angle','size','cutout','upper','lower','shadow'].forEach(function(property){
           var name='--hex-hero-plinth-'+property;
