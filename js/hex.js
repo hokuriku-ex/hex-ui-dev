@@ -2187,6 +2187,11 @@ function hexInitAnchorNav(){
   anchorScrollbar.appendChild(anchorScrollbarThumb);
   nav.appendChild(anchorScrollbar);
 
+  function isHeroAnchorNav(){
+    return homePanel&&nav.parentElement===homePanel&&
+      homePanel.classList.contains('is-hero-anchor')&&!nav.classList.contains('is-fixed');
+  }
+
   function syncAnchorScrollbar(){
     if(deferAnchorRemeasure())return;
     if(anchorTouching)return;
@@ -2195,11 +2200,9 @@ function hexInitAnchorNav(){
     var visibleWidth=anchorList.clientWidth;
     var totalWidth=anchorList.scrollWidth;
     var maxScroll=totalWidth-visibleWidth;
-    var heroAnchor=homePanel&&nav.parentElement===homePanel&&
-      homePanel.classList.contains('is-hero-anchor')&&!nav.classList.contains('is-fixed');
 
     /* ヒーロー内では画面幅にかかわらず、実際のはみ出し量で判定する。 */
-    if((!heroAnchor&&window.innerWidth>1000)||maxScroll<=1){
+    if((!isHeroAnchorNav()&&window.innerWidth>1000)||maxScroll<=1){
       anchorScrollbar.classList.remove('is-visible');
       nav.classList.remove('has-anchor-scrollbar');
       var resetGsap=getAnchorGsap();
@@ -2287,17 +2290,52 @@ function hexInitAnchorNav(){
     {passive:true}
   );
 
+  var anchorMouseDrag=null;
+  var suppressAnchorDragClick=false;
   anchorList.addEventListener(
     'pointerdown',
-    function(){
+    function(event){
       var gsap=getAnchorGsap();
 
       if(gsap){
         gsap.killTweensOf(anchorList);
       }
+      suppressAnchorDragClick=false;
+      if(event.pointerType!=='mouse'||event.button!==0)return;
+      if(!isHeroAnchorNav()||anchorList.scrollWidth-anchorList.clientWidth<=1)return;
+      anchorMouseDrag={pointerId:event.pointerId,x:event.clientX,left:anchorList.scrollLeft};
     },
     {passive:true}
   );
+  anchorList.addEventListener('pointermove',function(event){
+    if(!anchorMouseDrag||event.pointerId!==anchorMouseDrag.pointerId)return;
+    var distance=event.clientX-anchorMouseDrag.x;
+    if(!suppressAnchorDragClick){
+      if(Math.abs(distance)<6)return;
+      suppressAnchorDragClick=true;
+      anchorList.setPointerCapture(event.pointerId);
+      anchorList.classList.add('is-anchor-dragging');
+    }
+    event.preventDefault();
+    anchorList.scrollLeft=anchorMouseDrag.left-distance;
+  });
+  ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(function(type){
+    anchorList.addEventListener(type,function(event){
+      if(!anchorMouseDrag||event.pointerId!==anchorMouseDrag.pointerId||
+        (type==='pointerleave'&&suppressAnchorDragClick))return;
+      anchorMouseDrag=null;
+      anchorList.classList.remove('is-anchor-dragging');
+    });
+  });
+  anchorList.addEventListener('dragstart',function(event){
+    if(anchorMouseDrag)event.preventDefault();
+  });
+  anchorList.addEventListener('click',function(event){
+    if(!suppressAnchorDragClick||!event.detail)return;
+    suppressAnchorDragClick=false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
   setTimeout(function(){
     refreshHexAnchorNav();
     refreshAnchorScrollbar();

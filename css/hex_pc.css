@@ -12290,6 +12290,21 @@ html body .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav:not(.is-f
 .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav:not(.is-fixed) .hex-anchor-nav-link{
   box-sizing:border-box;
 }
+@media(hover:hover) and (pointer:fine){
+  .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav.has-anchor-scrollbar:not(.is-fixed)
+    .hex-anchor-nav-list,
+  .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav.has-anchor-scrollbar:not(.is-fixed)
+    .hex-anchor-nav-list :is(a,button){
+    cursor:grab;
+    user-select:none;
+  }
+  .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav.has-anchor-scrollbar:not(.is-fixed)
+    .hex-anchor-nav-list.is-anchor-dragging,
+  .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav.has-anchor-scrollbar:not(.is-fixed)
+    .hex-anchor-nav-list.is-anchor-dragging :is(a,button){
+    cursor:grabbing;
+  }
+}
 @media(min-width:1001px){
   .hex-home-anchor-panel.is-hero-anchor > .hex-home-anchor-nav:not(.is-fixed) .hex-anchor-nav-list{
     width:max-content;
