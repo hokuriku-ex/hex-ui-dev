@@ -9635,6 +9635,17 @@ html.hex-opening-finishing
   from{translate:0 calc(0px - var(--hex-viewport-height,100dvh));}
   to{translate:none;}
 }
+@media(prefers-reduced-motion:no-preference){
+  .hex-hero-wrap:is(.is-clip-revealed,:not(:has(.hex-hero-catch)))
+    .hex-hero.is-v2-fallback :is(.hex-hero-sprite--tree01,.hex-hero-sprite--tree02,.hex-hero-sprite--tree03){
+    animation:hex-hero-tree-sway 6s ease-in-out var(--hex-tree-sway-delay) infinite;
+  }
+}
+@keyframes hex-hero-tree-sway{
+  0%,8.25%,15%,100%{rotate:0deg;transform-origin:var(--hex-tree-sway-origin);}
+  4.125%{rotate:var(--hex-tree-sway-angle);transform-origin:var(--hex-tree-sway-origin);}
+  11.625%{rotate:calc(-.28 * var(--hex-tree-sway-angle));transform-origin:var(--hex-tree-sway-origin);}
+}
 @property --hex-hero-clip-sway{
   syntax:"<angle>";
   inherits:true;

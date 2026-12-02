@@ -3703,6 +3703,12 @@ hexReady(function(){
     var scene=null;
     var camera=null;
     var heroLayerMeshes=new Map();
+    var heroTreeLayers=new Map();
+    var HERO_TREE_SWAY=[
+      ['.hex-hero-sprite--tree01',1.5,3000],
+      ['.hex-hero-sprite--tree02',1.1,3000],
+      ['.hex-hero-sprite--tree03',1.8,6000]
+    ];
     var textureCanvas=null;
     var renderFrameId=0;
     var heroDevStyleSignature=null;
@@ -6066,6 +6072,7 @@ hexReady(function(){
     // Skip GPU work while the hero is outside the viewport.
     var heroRenderVisible=true;
     var heroRenderDirty=true;
+    var heroTreeSwayStart=null;
     if(window.IntersectionObserver){
       var heroRenderObserver=new IntersectionObserver(function(changes){
         heroRenderVisible=changes[changes.length-1].isIntersecting;
@@ -6074,7 +6081,9 @@ hexReady(function(){
     }
     function renderLoop(){
       if(!document.hidden&&heroRenderVisible&&renderer&&camera&&scene){
-        advanceHeroLayerPop(performance.now());
+        var frameTime=performance.now();
+        advanceHeroLayerPop(frameTime);
+        if(!reduced&&heroTreeLayers.size)updateHeroTreeSway(frameTime);
         if(!HEX_IS_PRODUCTION){syncHeroDevStyles(performance.now());}
         if(!heroIntroCameraLocked&&!dragging&&!pinch.active&&!autoZooming&&!welcomeActive){
           if(characterFocus.active){
@@ -6648,6 +6657,7 @@ hexReady(function(){
         var rect=getHeroLayerRect(layer,imageWidth,imageHeight,baseScale,height/scale);
         if(![rect.x,rect.y,rect.width,rect.height].every(Number.isFinite))return;
         var centerX=rect.x+rect.width/2,centerY=rect.y+rect.height/2;
+        var bottomY=rect.y+rect.height;
         var crop=getHeroLayerCrop(layer);
         if(crop){
           rect.x+=rect.width*crop.x/crop.originalWidth;
@@ -6661,7 +6671,13 @@ hexReady(function(){
         layer.style.setProperty('width',rect.width*scale+'px','important');
         layer.style.setProperty('height',rect.height*scale+'px','important');
         layer.style.setProperty('transform','none','important');
+        var sway=heroTreeLayers.get(layer);
         layer.style.transformOrigin=(centerX-rect.x)*scale+'px '+(centerY-rect.y)*scale+'px';
+        if(sway){
+          layer.style.setProperty('--hex-tree-sway-origin',(centerX-rect.x)*scale+'px '+(bottomY-rect.y)*scale+'px');
+          layer.style.setProperty('--hex-tree-sway-angle',sway.angle+'deg');
+          layer.style.setProperty('--hex-tree-sway-delay',sway.delay+'ms');
+        }
         layer.style.setProperty('object-fit','fill','important');
         if(!layer.matches(HERO_BACKDROP_SELECTOR)){
           layer.style.setProperty('z-index',String(index),'important');
@@ -6805,6 +6821,26 @@ hexReady(function(){
       heroRenderDirty=true;
     }
 
+    function updateHeroTreeSway(now){
+      var visible=catchElement?hero.classList.contains('is-clip-revealed'):!heroLayerPop.active;
+      if(!visible&&heroTreeSwayStart===null)return;
+      if(visible&&heroTreeSwayStart===null)heroTreeSwayStart=now;
+      var elapsed=visible?now-heroTreeSwayStart:0;
+      if(!visible)heroTreeSwayStart=null;
+      heroTreeLayers.forEach(function(sway,layer){
+        var entry=heroLayerMeshes.get(layer);
+        if(!entry?.swayPivot)return;
+        var time=elapsed-sway.delay;
+        var phase=time<0?1:(time%6000)/900;
+        var swing=phase<.55?Math.sin(Math.PI*phase/.55)
+          :phase<1?-.28*Math.sin(Math.PI*(phase-.55)/.45):0;
+        var angle=swing?(-sway.angle*Math.PI/180)*swing:0;
+        if(entry.swayPivot.rotation.z===angle)return;
+        entry.swayPivot.rotation.z=angle;
+        heroRenderDirty=true;
+      });
+    }
+
     function disposeHeroLayerMesh(entry){
       if(scene)scene.remove(entry.pivot);
       entry.mesh.geometry.dispose();
@@ -6853,8 +6889,11 @@ hexReady(function(){
             map:map,transparent:true,depthTest:false,depthWrite:false
           }));
           var pivot=new THREE.Group();
-          pivot.add(mesh);scene.add(pivot);
-          entry={key:key,mesh:mesh,pivot:pivot,valid:false,baseMap:map};
+          var swayPivot=heroTreeLayers.has(layer)?new THREE.Group():null;
+          if(swayPivot)pivot.add(swayPivot);
+          (swayPivot||pivot).add(mesh);
+          scene.add(pivot);
+          entry={key:key,mesh:mesh,pivot:pivot,swayPivot:swayPivot,valid:false,baseMap:map};
           heroLayerMeshes.set(layer,entry);
           // Decode/upload once before the intro; never upload textures on animation frames.
           renderer.initTexture(map);
@@ -6877,6 +6916,10 @@ hexReady(function(){
         // Keep the old full-canvas pop pivot, even though the texture itself is trimmed.
         entry.pivot.position.set(rect.x+rect.width/2-imageWidth/2,imageHeight/2-rect.y-rect.height/2,0);
         entry.mesh.position.set(x+width/2-rect.x-rect.width/2,rect.y+rect.height/2-y-height/2,0);
+        if(entry.swayPivot){
+          entry.swayPivot.position.y=-rect.height/2;
+          entry.mesh.position.y+=rect.height/2;
+        }
         entry.mesh.scale.set(width,height,1);
         entry.mesh.renderOrder=index+1;
         if(layer.classList.contains('hex-hero-character')){
@@ -7016,6 +7059,11 @@ hexReady(function(){
       heroLayerImages=heroLayerImages.filter(function(layer){return layer!==sourceImage;});
       if(sourceImage)heroLayerImages.unshift(sourceImage);
       heroLayerImages=Array.from(activeHero.querySelectorAll(HERO_BACKDROP_SOURCE_SELECTOR)).concat(heroLayerImages);
+      heroTreeLayers.clear();
+      HERO_TREE_SWAY.forEach(function([selector,angle,delay]){
+        var tree=heroLayerImages.find(function(layer){return layer.matches(selector);});
+        if(tree)heroTreeLayers.set(tree,{angle:angle,delay:delay});
+      });
       heroLayerImages.forEach(loadHeroCharacterFrames);
       // Assign pop timing separately; never sort the compositing array.
       heroLayerPopOrder.clear();
