@@ -6430,7 +6430,7 @@ hexReady(function(){
       var x=left+(rect.x+rect.width*.84)*scale+150;
       var y=top+(rect.y+rect.height*.72)*scale-50;
       label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) '+
-        'rotate(-30deg) scale('+rect.width*scale/1500+') '+
+        'rotate(-28deg) scale('+rect.width*scale/1500+') '+
         'perspective(450px) rotateY(18deg) skewX(10deg)';
     }
 
