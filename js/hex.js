@@ -6403,26 +6403,43 @@ hexReady(function(){
       };
     }
 
-    function createHeroPlinthLabel(){
-      var source=activeHero.querySelector('.hex-hero-plinth-label-source');
-      var lines=[];
-      if(source){
-        var copy=source.cloneNode(true);
-        copy.querySelectorAll('br').forEach(function(br){br.replaceWith('\n');});
-        lines=copy.textContent.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
-      }else if(sourceImage.classList.contains('hex-hero-plinth-image')){
-        lines=['EXTERIOR','AND','GARDEN'];
-      }
-      if(!lines.length)return null;
-      var label=document.createElement('span');
-      label.className='hex-hero-plinth-label';
+    function getHeroPlinthLabelLines(source,mobile){
+      var copy=source.cloneNode(true);
+      var inactiveBreak=mobile?'[hex-pc]':'[hex-sp]';
+      copy.querySelectorAll('br').forEach(function(br){
+        br.replaceWith(br.matches(inactiveBreak)?' ':'\n');
+      });
+      return copy.textContent.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
+    }
+
+    function appendHeroPlinthLabelLines(label,lines,device){
+      var group=document.createElement('span');
+      group.className='hex-hero-plinth-label-lines';
+      if(device)group.dataset.device=device;
       lines.forEach(function(text){
         var line=document.createElement('span');
         line.className='hex-hero-plinth-label-line';
         line.textContent=text;
         line.dataset.heading=text;
-        label.appendChild(line);
+        group.appendChild(line);
       });
+      label.appendChild(group);
+    }
+
+    function createHeroPlinthLabel(){
+      var source=activeHero.querySelector('.hex-hero-plinth-label-source');
+      var lines=source?getHeroPlinthLabelLines(source,false):['Exterior','And Garden'];
+      if(!lines.length||(!source&&!sourceImage.classList.contains('hex-hero-plinth-image')))return null;
+      var label=document.createElement('span');
+      label.className='hex-hero-plinth-label';
+      var mobileLines=source&&source.querySelector('br[hex-pc],br[hex-sp]')
+        ?getHeroPlinthLabelLines(source,true):null;
+      if(mobileLines&&lines.join('\n')!==mobileLines.join('\n')){
+        appendHeroPlinthLabelLines(label,lines,'pc');
+        appendHeroPlinthLabelLines(label,mobileLines,'sp');
+      }else{
+        appendHeroPlinthLabelLines(label,lines);
+      }
       return label;
     }
 
