@@ -9808,7 +9808,7 @@ html.hex-opening-finishing
   pointer-events:none;
 }
 .hex-hero-plinth-label[data-side="left"]{
-  --hex-hero-plinth-angle:26deg;
+  --hex-hero-plinth-angle:24deg;
   --hex-hero-plinth-yaw:-18deg;
   --hex-hero-plinth-skew:-10deg;
   --hex-hero-plinth-size:54px;
@@ -9825,7 +9825,7 @@ html.hex-opening-finishing
   .hex-hero-plinth-label-lines[data-device="sp"]{display:flex;}
 }
 .hex-hero-plinth-label-line{position:relative;}
-.hex-hero-plinth-label[data-side="left"] .hex-hero-plinth-label-line{transform:skewX(-26deg);}
+.hex-hero-plinth-label[data-side="left"] .hex-hero-plinth-label-line{transform:skewX(-24deg);}
 .hex-hero-plinth-label[data-side="right"] .hex-hero-plinth-label-line{transform:skewX(26deg);}
 .hex-hero-plinth-label-line:nth-child(2){margin-inline-start:27.6px;}
 .hex-hero-plinth-label-line:nth-child(3){margin-inline-start:55.2px;}
