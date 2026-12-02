@@ -4567,7 +4567,7 @@ hexReady(function(){
         if(heroClipStage)heroClipStage.style.transform=backdropTransform;
         if(heroPlinthLabel){
           var plinthRect=getHeroLayerRect(sourceImage,metrics.imageWidth,metrics.imageHeight,metrics.baseLayerScale);
-          layoutHeroPlinthLabel(heroPlinthLabel,plinthRect,backdropOrigin.x,backdropOrigin.y,metrics.scale);
+          layoutHeroPlinthLabel(heroPlinthLabel,plinthRect,backdropOrigin.x,backdropOrigin.y,metrics.scale,state.zoom);
         }
       }
       /* 最初の雲の位置を保ち、縦だけ手前・奥ごとに追従率を変える。 */
@@ -6426,9 +6426,11 @@ hexReady(function(){
       return label;
     }
 
-    function layoutHeroPlinthLabel(label,rect,left,top,scale){
-      var x=left+(rect.x+rect.width*.84)*scale+150;
-      var y=top+(rect.y+rect.height*.72)*scale-50;
+    function layoutHeroPlinthLabel(label,rect,left,top,scale,zoom=HERO_ZOOM_AUTO){
+      // Scale the offsets from the initial view so the label stays anchored to the model.
+      var offsetScale=zoom/HERO_ZOOM_AUTO;
+      var x=left+(rect.x+rect.width*.84)*scale+150*offsetScale;
+      var y=top+(rect.y+rect.height*.72)*scale-50*offsetScale;
       label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) '+
         'rotate(-28deg) scale('+rect.width*scale/1500+') '+
         'perspective(450px) rotateY(18deg) skewX(10deg)';
