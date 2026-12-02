@@ -9813,7 +9813,7 @@ html.hex-opening-finishing
   --hex-hero-plinth-yaw:-18deg;
   --hex-hero-plinth-skew:-10deg;
   --hex-hero-plinth-size:56px;
-  --hex-hero-plinth-line-indent:0px;
+  --hex-hero-plinth-line-indent:-10px;
 }
 .hex-hero-plinth-label-lines{
   display:flex;
