@@ -9813,11 +9813,11 @@ html.hex-opening-finishing
   .hex-hero-plinth-label{
     --hex-hero-paper-bg:#f7f1e1;
     --hex-hero-plinth-fold-line:55%;
-    color:rgb(38 90 176 / .5);
+    color:rgb(247 208 79 / .5);
     text-transform:uppercase;
     text-shadow:
       .01em .04em .06em var(--hex-hero-paper-bg),
-      0 0 0 #243f68,
+      0 0 0 #665019,
       .01em .04em .06em var(--hex-hero-paper-bg);
   }
   .hex-hero-plinth-label-line::before,
