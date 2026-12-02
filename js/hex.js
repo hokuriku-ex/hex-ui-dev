@@ -6405,15 +6405,24 @@ hexReady(function(){
 
     function createHeroPlinthLabel(){
       var source=activeHero.querySelector('.hex-hero-plinth-label-source');
-      var text=source?source.textContent.trim():'';
-      if(!source&&sourceImage.classList.contains('hex-hero-plinth-image')){
-        text='EXTERIOR&GARDEN';
+      var lines=[];
+      if(source){
+        var copy=source.cloneNode(true);
+        copy.querySelectorAll('br').forEach(function(br){br.replaceWith('\n');});
+        lines=copy.textContent.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
+      }else if(sourceImage.classList.contains('hex-hero-plinth-image')){
+        lines=['EXTERIOR','&GARDEN'];
       }
-      if(!text)return null;
+      if(!lines.length)return null;
       var label=document.createElement('span');
       label.className='hex-hero-plinth-label';
-      label.textContent=text;
-      label.dataset.heading=text;
+      lines.forEach(function(text){
+        var line=document.createElement('span');
+        line.className='hex-hero-plinth-label-line';
+        line.textContent=text;
+        line.dataset.heading=text;
+        label.appendChild(line);
+      });
       return label;
     }
 
